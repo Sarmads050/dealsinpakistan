@@ -1,0 +1,5 @@
+__pycache__/
+site/data/deals.json
+site/data/top.json
+site/data/meta.json
+site/data/history.json

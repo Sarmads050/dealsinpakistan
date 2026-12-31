@@ -1,0 +1,17 @@
+{
+ "shopify": [
+  ["Limelight","www.limelight.pk","Kapray"],["Outfitters","outfitters.com.pk","Kapray"],["Nishat Linen","nishatlinen.com","Kapray"],
+  ["Sapphire","pk.sapphireonline.pk","Kapray"],["Khaadi","www.khaadi.com","Kapray"],["Gul Ahmed","www.gulahmedshop.com","Kapray"],
+  ["BeechTree","beechtree.pk","Kapray"],["Ethnc","ethnc.com","Kapray"],["Asim Jofa","asimjofa.com","Kapray"],
+  ["Alkaram Studio","www.alkaramstudio.com","Kapray"],["Sana Safinaz","sanasafinaz.com","Kapray"],["Generation","generation.com.pk","Kapray"],
+  ["J. Junaid Jamshed","www.junaidjamshed.com","Kapray"],["Maria B","www.mariab.pk","Kapray"],["Bonanza Satrangi","bonanzasatrangi.com","Kapray"],
+  ["Cross Stitch","crossstitch.pk","Kapray"],["Edenrobe","edenrobe.com","Kapray"],["Breakout","breakout.com.pk","Kapray"],
+  ["Cougar","cougar.com.pk","Kapray"],["Brumano","www.brumano.com","Kapray"],["Saya","saya.pk","Kapray"],
+  ["Stylo","stylo.pk","Jootay"],["Borjan","www.borjan.com.pk","Jootay"],["Bata","www.bata.com.pk","Jootay"],["Servis","servis.pk","Jootay"],
+  ["Ndure","www.ndure.com","Jootay"],["Insignia","insignia.com.pk","Jootay"],["Logo","logo.com.pk","Jootay"],
+  ["Mi Store","mistore.pk","Electronics"],
+  ["Bagallery","bagallery.com","Beauty"],["Saeed Ghani","saeedghani.pk","Beauty"],["Conatural","conaturalintl.com","Beauty"],["Highfy","highfy.pk","Beauty"]
+ ],
+ "daraz_pages": 5,
+ "daraz_categories": ["smartphones", "tablets", "laptops", "monitors", "headphones-headsets", "wireless-earbuds", "audio", "speakers", "smart-watches", "gaming-consoles", "networking", "televisions", "refrigerators", "washing-machines", "air-conditioners", "microwaves", "fans", "heaters", "small-kitchen-appliances", "vacuum-cleaners", "generators", "cookware", "bakeware", "furniture", "lighting", "bath", "mens-clothing", "womens-clothing", "jackets-coats", "jeans", "mens-shoes", "womens-shoes", "mens-watches", "womens-watches", "mens-bags", "womens-bags", "luggage", "sunglasses", "jewellery", "hair-care", "fragrances", "personal-care", "toys-games", "baby-personal-care", "diapers", "beverages", "breakfast", "exercise-fitness", "stationery-craft", "motorcycle", "automotive"]
+}

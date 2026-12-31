@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ur-Latn"><head><meta charset="utf-8"><title>Sasta Pakistan deals</title>
+<meta name="claude:search" content="A searchable list of discounted products from Pakistani online stores, biggest discount first, with old and new prices, sizes and store links. People filter by store, category, price and discount, compare bank card offers and work out a final price. White page with a bold red sale banner. Also: deal finder, discount tracker, sale aggregator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160b0c);--ink:light-dark(#1a0d0f,#fbeeee);--mute:light-dark(#6a5658,#c4aeb0);--line:light-dark(#e6dcdc,#43292c);--red:#d3122f;--hot:light-dark(#c40f2a,#ff7d8c);--tag:#ffd93b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.off,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:34px}a{color:inherit}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--red);color:#fff;display:grid;gap:18px}
+header p{margin:0;max-width:65ch}
+#q{width:100%;height:56px;font-size:18px;border:0;padding:0 18px;background:#fff;color:#1a0d0f}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:4px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px}
+select,.n{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+#count{margin:22px 0 14px;font-weight:600}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px 16px}
+.d{display:flex;flex-direction:column;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:14px}
+.p{position:relative;height:96px;background:var(--red);overflow:hidden}.p.ok{height:250px;background:var(--line)}
+.p img{width:100%;height:100%;object-fit:cover;display:block;opacity:0}.p.ok img{opacity:1}
+.off{position:absolute;left:0;bottom:0;background:var(--tag);color:#1a0d0f;font-size:32px;padding:6px 12px}
+.d b{font-size:20px;color:var(--hot)}.d s,.s{color:var(--mute);font-size:14px}.t{margin:8px 0 4px;font-weight:600;overflow-wrap:anywhere}
+.w{font-size:14px;color:var(--hot)}
+button{border:0;background:var(--red);color:#fff;padding:0 22px;font-weight:600;cursor:pointer}#more{margin:26px auto 0;display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:36px}
+#banks{border-top:8px solid var(--red)}
+.r{margin:14px 0}.r i{display:block;height:14px;background:var(--red);margin:4px 0}.r div{display:flex;justify-content:space-between;gap:12px}
+.o{border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:14px}.o strong{white-space:nowrap}
+.big{font-size:40px;color:var(--hot)}
+#stores p{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header class="band"><h1>Pakistan ki sales, sab se bara discount pehle</h1>
+<p id="sum">Data load ho raha hai…</p>
+<input id="q" type="search" placeholder="Kya dhoond rahe hain? Jaise: jacket, shoes, perfume" aria-label="Product dhoondein"></header>
+<main class="band"><div class="f">
+<label>Store<select id="store"><option value="">Sab stores</option></select></label>
+<label>Category<select id="cat"><option value="">Sab categories</option></select></label>
+<label>Kam se kam discount<select id="min"><option value="0">Koi bhi</option><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option><option value="70">70%</option></select></label>
+<label>Zyada se zyada qeemat (Rs)<input class="n" id="max" type="number" min="0" inputmode="numeric"></label>
+<label>Tarteeb<select id="sort"><option value="off">Sab se bara discount</option><option value="save">Sab se zyada bachat (Rs)</option><option value="low">Sab se sasta</option><option value="new">Nayi deals</option></select></label></div>
+<div id="count" role="status"></div><div id="list"></div><button id="more" hidden>Aur dikhao</button></main>
+<section class="band" id="banks"><div class="cols">
+<div><h2>Kis bank par sab se zyada offers</h2><p class="s">Offers mein restaurants aur dukanein bhi shamil hain.</p><div id="overall"></div></div>
+<div><h2>Shopping aur online bank offers</h2><div id="online"></div>
+<h2 style="margin-top:36px">Asal qeemat nikalein</h2><div class="f" style="margin-top:12px">
+<label>Qeemat (Rs)<input class="n" id="cp" type="number" min="0" value="10000"></label>
+<label>Bank discount %<input class="n" id="co" type="number" min="0" max="100" value="20"></label>
+<label>Had, cap (Rs)<input class="n" id="cc" type="number" min="0" value="1500"></label></div><p id="calc" aria-live="polite"></p></div></div>
+<p class="s">Bank figures Card Wise naam ki website ke hain, bank ke apne nahi. Kharidne se pehle bank ki app mein card, din, cap aur aakhri tareekh zaroor dekhein.</p></section>
+<section class="band" id="stores"><h2>Kaun se stores check huay</h2><div id="sl"></div></section>
+<script type="module">
+const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rs=n=>'Rs '+Number(n).toLocaleString('en-PK'),link=u=>/^https:\/\//.test(u)?esc(u):'#';
+const get=async f=>{const r=await fetch('data/'+f);if(!r.ok)throw Error(f);return r.json()};
+const when=s=>s?new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'kabhi nahi';
+const ids=['q','store','cat','min','max','sort'];let all=[],shown=[],n=48;
+const by={off:(a,b)=>b.off-a.off||(b.was-b.now)-(a.was-a.now),save:(a,b)=>(b.was-b.now)-(a.was-a.now),low:(a,b)=>a.now-b.now,new:(a,b)=>b.since.localeCompare(a.since)||b.off-a.off};
+const card=d=>`<a class="d" href="${link(d.url)}" target="_blank" rel="noopener"><div class="p">${d.img?`<img loading="lazy" alt="" src="${link(d.img)}${/cdn\.shopify\.com/.test(d.img)?(d.img.includes('?')?'&amp;':'?')+'width=400':''}">`:''}<span class="off">${+d.off}% kam</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">${esc(d.store)}, bachat ${rs(d.was-d.now)}</div>${d.sizes?.length?`<div class="s">Dastyab: ${esc(d.sizes.join(', '))}</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Qeemat ${rs(d.dropped)} aur giri</div>`:d.lowest?'<div class="w">Ab tak ki sab se kam qeemat</div>':''}${d.off>=85?'<div class="w">Bohat bara discount: asal qeemat check karein</div>':''}</a>`;
+const draw=()=>{$('list').innerHTML=shown.slice(0,n).map(card).join('');$('more').hidden=shown.length<=n;$('count').textContent=shown.length?`${shown.length.toLocaleString()} deals mili hain`:'Is talash par koi deal nahi mili. Filter kam karke dekhein.'};
+const filter=()=>{const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),st=$('store').value,c=$('cat').value,m=+$('min').value,x=+$('max').value||Infinity;
+shown=all.filter(d=>(!st||d.store===st)&&(!c||d.cat===c)&&d.off>=m&&d.now<=x&&w.every(k=>d.k.includes(k))).sort(by[$('sort').value]);n=48;draw();try{localStorage.sasta=JSON.stringify(ids.map(i=>$(i).value))}catch{}};
+$('list').addEventListener('load',e=>e.target.closest('.p')?.classList.add('ok'),true);
+$('more').onclick=()=>{n+=48;draw()};ids.forEach(i=>$(i).addEventListener('input',filter));
+const calc=()=>{const p=+$('cp').value||0,cap=+$('cc').value||Infinity,s=Math.min(p*Math.min(100,+$('co').value||0)/100,cap);$('calc').innerHTML=`<span class="big">${rs(Math.round(p-s))}</span><br>Bank se bachat ${rs(Math.round(s))}`};['cp','co','cc'].forEach(i=>$(i).oninput=calc);calc();
+get('banks.json').then(b=>{const top=Math.max(...b.overall.map(x=>x.offers));
+$('overall').innerHTML=b.overall.map(x=>`<div class="r"><div><a href="${link(x.src)}">${esc(x.bank)}</a><strong>${(+x.offers).toLocaleString()} offers</strong></div><i style="width:${x.offers/top*100}%"></i><span class="s">${[x.avg&&`ausat ${+x.avg}%`,x.max&&`${+x.max}% tak`,esc(x.note)].filter(Boolean).join(', ')}</span></div>`).join('');
+$('online').innerHTML=b.online.map(x=>`<div class="o"><span><a href="${link(x.src)}">${esc(x.where)}</a><br><span class="s">${esc(x.who)}, ${esc(x.cap)}</span></span><strong>${esc(x.off)}</strong></div>`).join('')}).catch(()=>{$('overall').textContent='Bank data load nahi hua.'});
+let ready=false;
+const use=d=>{all=d;for(const x of all)x.k=`${x.title} ${x.store} ${x.cat}`.toLowerCase()};
+get('top.json').then(d=>{if(ready)return;use(d);shown=all;draw();$('count').textContent='Top deals dikh rahi hain, baaki load ho rahi hain…'}).catch(()=>{});
+Promise.all([get('meta.json'),get('deals.json')]).then(([m,d])=>{ready=true;use(d);
+const ok=m.stores.filter(s=>s.ok);$('sum').textContent=`${d.length.toLocaleString()} discount wali cheezein, ${ok.length} stores se. Aakhri update: ${when(m.updated)}.`;
+for(const k of ['store','cat'])for(const v of [...new Set(all.map(x=>x[k]))].sort())$(k).add(new Option(v,v));
+$('sl').innerHTML=m.stores.map(s=>`<p><a href="${link(s.url)}">${esc(s.name)}</a>: ${s.ok?`${(+s.products).toLocaleString()} products dekhay, ${(+s.deals).toLocaleString()} par discount${s.partial?' (poora store nahi, sirf hissa)':''}`:`data nahi mila. ${esc(s.error)}${s.deals?`. Purani deals (${when(s.checked)}) dikh rahi hain`:''}`}</p>`).join('');
+const early=ids.map(i=>$(i).value).some((v,i)=>v!==['','','','0','','off'][i]);
+if(!early)try{JSON.parse(localStorage.sasta).forEach((v,i)=>$(ids[i]).value=v)}catch{}
+for(const i of ids)if($(i).selectedIndex<0)$(i).selectedIndex=0;filter()}).catch(()=>{$('sum').textContent='Deals ka data abhi nahi mila. Internet dekh kar page dobara kholein.'});
+</script></body></html>

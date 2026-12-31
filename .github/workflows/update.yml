@@ -1,0 +1,30 @@
+name: Update deals
+on:
+  schedule: [{cron: "17 */6 * * *"}]
+  workflow_dispatch:
+  push: {branches: [main]}
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: deals, cancel-in-progress: false}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_collect.py
+      # Old prices live in the cache, not in git: the data is ~25 MB per run
+      - uses: actions/cache@v4
+        with:
+          path: |
+            site/data/deals.json
+            site/data/top.json
+            site/data/meta.json
+            site/data/history.json
+          key: "deals-${{ github.run_id }}"
+          restore-keys: deals-
+      - run: python3 collector/collect.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: d
+        uses: actions/deploy-pages@v4

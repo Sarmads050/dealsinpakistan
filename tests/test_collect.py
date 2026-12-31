@@ -1,0 +1,55 @@
+import datetime as dt, json, sys, tempfile, threading, unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collector"))
+import collect
+
+def prod(i, now, was, avail=True):
+    return {"id": i, "title": f"Lawn Suit {i}", "handle": f"p{i}", "product_type": "", "images": [], "variants": [{"title": "M", "price": now, "compare_at_price": was, "available": avail}]}
+
+class H(BaseHTTPRequestHandler):
+    down = False
+    hits = 0
+    price = "500.00"
+    def log_message(self, *a): pass
+    def do_GET(self):
+        code, body = 200, ""
+        if self.path == "/robots.txt": body = "User-agent: *\nDisallow: /*page=9"
+        elif "/shoes/" in self.path:
+            H.hits += 1      # page 2 first repeats page 1, then answers properly
+            n = 0 if H.hits <= 2 else 40
+            body = json.dumps({"mods": {"listItems": [{"itemId": str(n + i), "name": "Shoe", "price": "50", "originalPrice": "100", "inStock": True, "itemUrl": f"//www.daraz.pk/products/i{n + i}.html"} for i in range(40)]}})
+        elif H.down: code = 404
+        elif "page=1" in self.path: body = json.dumps({"products": [prod(1, H.price, "1000.00"), prod(2, "900", None), prod(3, "100", "1000", False)]})
+        elif "page=2" in self.path: body = json.dumps({"products": [prod(4, "250", "1000"), prod(5, "1000", "1000"), prod(6, "200", "99999999")]})
+        else: body = json.dumps({"products": []})
+        self.send_response(code); self.end_headers(); self.wfile.write(body.encode())
+
+class T(unittest.TestCase):
+    def test_all(self):
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        host = f"127.0.0.1:{srv.server_port}"
+        cfg = {"shopify": [["Shop", host, "Kapray"]]}
+        with tempfile.TemporaryDirectory() as t:
+            t, web, day = Path(t), collect.Web("http", 0), dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+            deals, stores = collect.run(cfg, t, web, day)
+            # sorted by discount; short page does not stop paging; sold out and undiscounted skipped
+            self.assertEqual([(d["id"], d["off"]) for d in deals], [("Shop:4", 75), ("Shop:1", 50)])
+            self.assertEqual(stores[0]["products"], 6)
+            H.price = "400.00"
+            deals, _ = collect.run(cfg, t, web, day + dt.timedelta(days=1))
+            d = deals[1]
+            self.assertEqual((d["off"], d["dropped"], d["lowest"], d["since"]), (60, 100, True, "2026-01-01"))
+            # all stores down: old data stays untouched
+            H.down = True
+            with self.assertRaises(SystemExit): collect.run(cfg, t, web, day + dt.timedelta(days=2))
+            self.assertEqual(len(json.loads((t / "deals.json").read_text())), 2)
+        r = collect.robots("User-agent: Bad\nDisallow: /\n\nUser-agent: *\nDisallow: /a\nAllow: /a/b$")
+        self.assertEqual(r, [(False, "/a"), (True, "/a/b$")])
+        deals, seen, _ = collect.daraz(web, ["shoes"], 2, host)
+        self.assertEqual((len(deals), seen, H.hits, deals[0]["cat"]), (80, 80, 3, "Jootay"))
+        with self.assertRaises(collect.Blocked): web.json(f"http://{host}/x?a=1&page=9")
+        srv.shutdown()
+
+if __name__ == "__main__": unittest.main()
