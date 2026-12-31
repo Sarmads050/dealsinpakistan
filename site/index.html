@@ -63,7 +63,7 @@ option:disabled{color:var(--mute)}
 <section class="band" id="live" hidden><h2 id="lt"></h2><p id="ls" role="status"></p><div id="ll" class="g"></div><button id="lm" hidden>Show more live results</button>
 <p class="s">Live results come from Shopify stores in Pakistan. Your search words are sent to Shopify. Daraz is not included. The saved deals are below.</p></section>
 <main class="band"><div id="cats" class="row" role="group" aria-label="Category"></div>
-<div id="picks" class="row" role="group" aria-label="Quick choices"><button class="pill" id="men">Best for men</button><button class="pill" data-k="bank" data-w="*">With a bank card offer</button><button class="pill" data-k="off" data-w="50">50% off or more</button><button class="pill" data-k="hi" data-w="1000">Under Rs 1,000</button><button class="pill" data-k="hi" data-w="3000">Under Rs 3,000</button><button class="pill" data-k="fresh">New deals</button><button class="pill" data-k="mine">My size</button></div>
+<div id="picks" class="row" role="group" aria-label="Quick choices"><button class="pill" data-k="bank" data-w="*">With a bank card offer</button><button class="pill" data-k="off" data-w="70">70% off or more</button><button class="pill" data-k="off" data-w="50">50% off or more</button><button class="pill" data-k="hi" data-w="1000">Under Rs 1,000</button><button class="pill" data-k="hi" data-w="3000">Under Rs 3,000</button><button class="pill" data-k="fresh">New deals</button><button class="pill" data-k="mine">My size</button></div>
 <div class="f" id="bar"><label>Type of product<select id="type"><option value="">All types</option></select></label><label>Store<select id="store"><option value="">All stores</option></select></label><label>Size<select id="size"><option value="">All sizes</option></select></label><label>Sort by<select id="sort"><option value="off">Biggest discount</option><option value="best">Best deals, brands first</option><option value="save">Most money saved</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="new">Newest deals</option><option value="rate">Best rating</option></select></label></div>
 <details id="box"><summary>More filters and my size</summary>
 <div class="f"><label>Category<select id="cat"><option value="">All categories</option></select></label><label>Brand<select id="brand"><option value="">All brands</option></select></label><label>Colour<select id="col"><option value="">All colours</option></select></label>
@@ -145,13 +145,13 @@ if(!ready||v.sort!=='off')shown.sort(by[v.sort]);n=48;draw();lists.forEach(k=>fi
 for(const b of $('sex').children){b.setAttribute('aria-pressed',b.dataset.v===sex);let m=b.querySelector('small');if(!m)b.append(m=document.createElement('small'));m.textContent=ready?sc[b.dataset.v].toLocaleString():''}
 const press=(b,x)=>b.setAttribute('aria-pressed',!!x);quick();
 $('cats').innerHTML=[['','Everything'],...[...$('cat').options].slice(1).filter(o=>o.value!=='Other').map(o=>[o.value,o.value]).sort((a,b)=>top3(a)-top3(b)),['Other','Other']].map(([k,x])=>`<button class="pill" data-c="${esc(k)}" aria-pressed="${v.cat===k}">${esc(x)}</button>`).join('');
-for(const b of $('picks').children){const {k,w}=b.dataset;press(b,k?w?v[k]===w:t[k]:sex==='M'&&v.sort==='best')}
+for(const b of $('picks').children){const {k,w}=b.dataset;press(b,w?v[k]===w:t[k])}
 const on=[...ids.filter(i=>i!=='sort'&&v[i]).map(i=>[i,i==='q'?`"${v.q}"`:$(i).tagName==='SELECT'?(lists.includes(i)?v[i]:$(i).selectedOptions[0].text):`${$(i).parentElement.firstChild.data} ${v[i]}`]),...ticks.filter(i=>t[i]).map(i=>[i,$(i).parentElement.textContent])];
 if(sex)on.unshift(['sex',{M:'Men',F:'Women',K:'Kids'}[sex]]);
 $('chips').innerHTML=on.map(([i,x])=>`<button data-i="${i}" aria-label="Remove filter ${esc(x)}">${esc(x)} ×</button>`).join('')+(on.length?'<button class="x" data-i="all">Clear all</button>':'');
-$('count').textContent=!ready?'Showing the top deals while the rest load…':shown.length?`${shown.length.toLocaleString()} deals found`:'No deals match. Try removing a filter.';
+$('count').textContent=!ready?'Showing the top deals while the rest load…':shown.length?`${shown.length.toLocaleString()} deals found${v.sort==='off'?', biggest discount first':''}`:'No deals match. Try removing a filter.';
 if(ready)try{localStorage.deals4=JSON.stringify([sex,...ids.map(i=>v[i]),...ticks.map(i=>t[i])])}catch{}};
-const men=()=>{[...ids,...ticks.filter(i=>i!=='mine')].forEach(clear);sex='M';$('sort').value='best';turn++;$('live').hidden=true;filter();$('count').scrollIntoView({behavior:'smooth',block:'center'})};$('men').onclick=men;
+const men=()=>{[...ids,...ticks.filter(i=>i!=='mine')].forEach(clear);sex='M';$('sort').value='off';turn++;$('live').hidden=true;filter();$('count').scrollIntoView({behavior:'smooth',block:'center'})};
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(c===undefined)return;$('cat').value=c;$('type').value='';filter()};
 $('picks').onclick=e=>{const {k,w}=e.target.dataset,e2=k&&$(k);if(!k)return;if(k==='mine'&&!my.some(i=>$(i).value)){$('box').open=true;$('mt').scrollIntoView({behavior:'smooth',block:'center'});$('mt').focus({preventScroll:true});return}
 if(w)e2.value=e2.value===w?'':w;else e2.checked=!e2.checked;filter()};
@@ -204,6 +204,7 @@ const ok=m.stores.filter(s=>s.deals),new_=ok.map(s=>s.checked).sort().at(-1),old
 $('sl').innerHTML=[...m.stores].sort((a,b)=>!a.deals-!b.deals).map(s=>`<p><a href="${link(s.url)}">${esc(s.name)}</a>: ${s.ok?`${(+s.products).toLocaleString()} products checked, ${(+s.deals).toLocaleString()} on sale${s.partial?' (part of the store only)':''}`:s.deals?`showing ${(+s.deals).toLocaleString()} deals from ${when(s.checked)}. Latest check: ${esc(s.error)}`:`no deals here yet, so open their website yourself. ${esc(s.error)}`}</p>`).join('');
 const used=sex||ticks.some(i=>$(i).checked)||ids.some(i=>$(i).value!==(i==='sort'?'off':''));
 if(first&&!used)try{const a=JSON.parse(localStorage.deals4);sex=a[0]==='-'?'':a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
-if(!$('sort').value)$('sort').value='off';if(!$('bank').value)$('bank').value='';filter()};
+$('sort').value='off';   // every visit starts with the biggest discount
+if(!$('bank').value)$('bank').value='';filter()};
 load().catch(()=>{$('sum').textContent='The deals did not load. Check your internet and open the page again.'});
 </script></body></html>
