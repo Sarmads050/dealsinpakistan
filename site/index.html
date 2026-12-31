@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Deals in Pakistan</title>
 <meta name="description" content="Find the biggest discounts from Pakistani online stores in one place.">
-<meta name="claude:search" content="A searchable list of discounted products from Pakistani online stores, biggest discount first, with old and new prices, sizes and store links. People filter by male, female or kids, category, type, store, brand, size, colour, price and discount, and compare bank card offers for men's brands. White page with a bold red sale banner. Also: deal finder, discount tracker, sale aggregator.">
+<meta name="claude:search" content="A searchable list of discounted products from Pakistani online stores, biggest discount first, with old and new prices, sizes and store links. People filter by men, women or kids, category, type, store, brand, size, colour, price and discount, and compare bank card offers for men's brands. White page with a bold red sale banner. Also: deal finder, discount tracker, sale aggregator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
@@ -10,36 +10,39 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.off,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,6vw,52px)}h2{font-size:34px}a{color:inherit}
+h1{font-size:clamp(32px,4.5vw,44px)}h2{font-size:34px}a{color:inherit}
 .band{padding:clamp(24px,4vw,52px) max(16px,calc((100vw - 1240px)/2))}
-header{background:var(--red);color:#fff;display:grid;gap:18px}
-header p{margin:0;max-width:65ch}
+header{background:var(--red);color:#fff;display:grid;gap:14px}header.band{padding-block:clamp(18px,2.5vw,30px)}
+header p{margin:0}#sum{font-size:14px}
 #q{width:100%;height:56px;font-size:18px;border:0;padding:0 18px;background:#fff;color:#1a0d0f}
 input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:4px}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:14px}
 select,.n{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 :focus-visible{outline:3px solid var(--tag);outline-offset:2px}
-#go{display:flex;flex-wrap:wrap;gap:8px}#go #q{flex:1 1 300px;width:auto}#go button{background:var(--tag);color:#1a0d0f;min-height:56px;flex:1 0 auto}
-#men{min-height:52px;background:#1a0d0f;font-size:18px}h3{margin:14px 0 6px;font-size:17px}
-.two{display:flex;flex-wrap:wrap;gap:8px}.two button{flex:1 1 260px}
-.k{margin-top:6px;padding:8px 10px;background:light-dark(#fff3c4,#3d3210);font-size:14px}.k strong{display:block}
-#quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}#quick button{background:#a80c23;padding:0 14px;font-weight:400}
-@media(max-width:700px){#quick{flex-wrap:nowrap;overflow-x:auto;padding:4px}#quick>*{flex:none}}
+h3{margin:14px 0 6px;font-size:17px}
+.k{margin-top:6px;padding:8px 10px;background:light-dark(#fff3c4,#3d3210);font-size:13px}.k strong{display:block;font-size:14px}.k summary{min-height:0;padding:0;font-weight:400;text-decoration:underline}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:0 -4px;scrollbar-width:thin}.row>*{flex:none}
+.pill{background:none;color:var(--ink);border:1px solid light-dark(#b9a4a7,#7d5c60);padding:0 16px;border-radius:22px;font-weight:600}.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#quick{align-items:center;font-size:15px}#quick button{background:#a80c23;padding:0 16px;font-weight:600;border-radius:22px}
+main.band{padding-top:16px}
 #live{padding-bottom:0}#lm{margin:20px 0 0}
 #count{margin:22px 0 14px;font-weight:600}
-#list,.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px 16px}
-.d{display:flex;flex-direction:column;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:14px}
-.p{position:relative;height:96px;background:var(--red);overflow:hidden}.p.ok{height:250px;background:var(--line)}
-.p img{width:100%;height:100%;object-fit:cover;display:block;opacity:0}.p.ok img{opacity:1}
+#list,.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 16px}
+@media(max-width:700px){#list,.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.d .t{font-size:15px}.off{font-size:26px!important;padding:4px 9px!important}}
+.d{display:flex;flex-direction:column}.d a{text-decoration:none;display:block}
+.p{position:relative;aspect-ratio:4/5;background:light-dark(#f1e9ea,#2a191b);overflow:hidden;border-radius:4px;display:grid;place-items:center;text-align:center;color:var(--mute);font-weight:600;padding:0}
+.p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .off{position:absolute;left:0;bottom:0;background:var(--tag);color:#1a0d0f;font-size:32px;padding:6px 12px}
-.d b{font-size:20px;color:var(--hot)}.d s,.s{color:var(--mute);font-size:14px}.t{margin:8px 0 4px;font-weight:600;overflow-wrap:anywhere}
+.d b{font-size:20px;color:var(--hot)}.d s,.s{color:var(--mute);font-size:14px}.t{margin:8px 0 2px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .w{font-size:14px;color:var(--hot)}
 button{border:0;background:var(--red);color:#fff;padding:0 22px;font-weight:600;cursor:pointer}#more{margin:26px auto 0;display:block}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:36px}
-#sex{display:flex;flex-wrap:wrap;gap:8px}
-#sex button{flex:1 1 90px;background:#fff;color:#1a0d0f;min-height:56px;padding:6px 10px;font-size:18px;line-height:1.2}
+#sex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#sex button{background:#fff;color:#1a0d0f;min-height:54px;padding:4px 6px;font-size:18px;line-height:1.2}
 #sex button small{display:block;font-weight:400;font-size:13px}#sex button[aria-pressed=true]{background:var(--tag)}
+#go{display:flex;gap:8px}#go #q{flex:1}#go button{background:var(--tag);color:#1a0d0f;min-height:56px;flex:none;min-width:96px}
+#bar{margin-top:12px}@media(max-width:700px){#bar{display:flex;overflow-x:auto;margin:8px -4px 0;padding:4px}#bar label{flex:0 0 152px}#count{margin-top:12px}}#box{border-bottom:1px solid var(--line);margin-bottom:8px}#pics{margin-bottom:4px}
 .f{margin-bottom:14px}summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 .c{display:flex;flex-wrap:wrap;gap:4px 22px}.c label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.c input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
 #chips{display:flex;flex-wrap:wrap;gap:8px}#chips button{background:none;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-weight:400}#chips .x{background:var(--red);color:#fff;border:0}
@@ -52,27 +55,29 @@ option:disabled{color:var(--mute)}
 #stores p{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
 </style></head><body>
 <header class="band"><h1>Deals in Pakistan</h1>
-<p id="sum">Loading deals…</p>
+<form id="go"><input id="q" type="search" enterkeyhint="search" placeholder="Search jacket, shoes, perfume" aria-label="Search products"><button>Search</button></form>
 <div id="sex" role="group" aria-label="Who is it for">
-<button data-v="" aria-pressed="true">All</button><button data-v="M" aria-pressed="false">Male</button><button data-v="F" aria-pressed="false">Female</button><button data-v="K" aria-pressed="false">Kids</button><button data-v="-" aria-pressed="false">Not stated</button></div>
-<div class="two"><button id="men">Best deals for men</button><button id="menb">Men's deals with a bank card offer</button></div>
-<form id="go"><input id="q" type="search" enterkeyhint="search" placeholder="What are you looking for? Try jacket, shoes or perfume" aria-label="Search products"><button>Search live prices</button></form>
-<div id="quick" role="group" aria-label="Live men's searches"><span>Live prices for men:</span><button data-q="jeans">Jeans</button><button data-q="shirt">Shirt</button><button data-q="kurta">Kurta</button><button data-q="shalwar kameez">Shalwar kameez</button><button data-q="hoodie">Hoodie</button><button data-q="jacket">Jacket</button><button data-q="sneakers">Sneakers</button><button data-q="formal shoes">Formal shoes</button><button data-q="perfume">Perfume</button><button data-q="watch">Watch</button></div></header>
+<button data-v="" aria-pressed="true">All</button><button data-v="M" aria-pressed="false">Men</button><button data-v="F" aria-pressed="false">Women</button><button data-v="K" aria-pressed="false">Kids</button></div>
+<div id="quick" class="row" role="group" aria-label="Popular searches"></div>
+<p id="sum">Loading deals…</p></header>
 <section class="band" id="live" hidden><h2 id="lt"></h2><p id="ls" role="status"></p><div id="ll" class="g"></div><button id="lm" hidden>Show more live results</button>
 <p class="s">Live results come from Shopify stores in Pakistan. Your search words are sent to Shopify. Daraz is not included. The saved deals are below.</p></section>
-<main class="band"><details id="box" open><summary>Filters</summary>
-<div class="f"><label>Category<select id="cat"><option value="">All categories</option></select></label><label>Type of product<select id="type"><option value="">All types</option></select></label><label>Store<select id="store"><option value="">All stores</option></select></label><label>Brand<select id="brand"><option value="">All brands</option></select></label><label>Size<select id="size"><option value="">All sizes</option></select></label><label>Colour<select id="col"><option value="">All colours</option></select></label>
+<main class="band"><div id="cats" class="row" role="group" aria-label="Category"></div>
+<div id="picks" class="row" role="group" aria-label="Quick choices"><button class="pill" id="men">Best for men</button><button class="pill" data-k="bank" data-w="*">With a bank card offer</button><button class="pill" data-k="off" data-w="50">50% off or more</button><button class="pill" data-k="hi" data-w="1000">Under Rs 1,000</button><button class="pill" data-k="hi" data-w="3000">Under Rs 3,000</button><button class="pill" data-k="fresh">New deals</button><button class="pill" data-k="mine">My size</button></div>
+<div class="f" id="bar"><label>Type of product<select id="type"><option value="">All types</option></select></label><label>Store<select id="store"><option value="">All stores</option></select></label><label>Size<select id="size"><option value="">All sizes</option></select></label><label>Sort by<select id="sort"><option value="off">Biggest discount</option><option value="best">Best deals, brands first</option><option value="save">Most money saved</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="new">Newest deals</option><option value="rate">Best rating</option></select></label></div>
+<details id="box"><summary>More filters and my size</summary>
+<div class="f"><label>Category<select id="cat"><option value="">All categories</option></select></label><label>Brand<select id="brand"><option value="">All brands</option></select></label><label>Colour<select id="col"><option value="">All colours</option></select></label>
 <label>Discount<select id="off"><option value="">Any discount</option><option value="10">10% or more</option><option value="20">20% or more</option><option value="30">30% or more</option><option value="40">40% or more</option><option value="50">50% or more</option><option value="60">60% or more</option><option value="70">70% or more</option></select></label>
 <label>Lowest price (Rs)<input class="n" id="lo" type="number" min="0" inputmode="numeric" placeholder="0"></label>
 <label>Highest price (Rs)<input class="n" id="hi" type="number" min="0" inputmode="numeric" placeholder="No limit"></label>
 <label>You save at least (Rs)<input class="n" id="save" type="number" min="0" inputmode="numeric" placeholder="0"></label>
 <label>Customer rating<select id="rate"><option value="">Any rating</option><option value="4">4 stars or more</option><option value="4.5">4.5 stars or more</option></select></label>
 <label>Bank card offer<select id="bank"><option value="">Any deal</option><option value="*">Any bank card offer</option></select></label>
-<label>Sort by<select id="sort"><option value="off">Biggest discount</option><option value="best">Best deals, brands first</option><option value="save">Most money saved</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="new">Newest deals</option><option value="rate">Best rating</option></select></label></div>
+</div>
 <div class="c"><label><input type="checkbox" id="fresh">New deals only</label><label><input type="checkbox" id="drop">Price just dropped</label><label><input type="checkbox" id="best">Lowest price we have seen</label><label><input type="checkbox" id="safe">Hide doubtful discounts</label></div>
 <h3>My size</h3><div class="f"><label>Shirt or suit<select id="mt"><option value="">Not set</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option></select></label><label>Waist (inches)<select id="mw"><option value="">Not set</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option></select></label><label>Shoes (EU)<select id="ms"><option value="">Not set</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option></select></label></div>
 <div class="c"><label><input type="checkbox" id="mine">Show only my size</label></div><p class="s">Your sizes stay on this phone or computer. Clothes and shoes with no size listed are hidden. UK shoe sizes are matched roughly for men, so check the store's size chart.</p>
-<p class="s">For the saved deals, ratings are only available for Daraz. Male, female and kids come from what each store says about the product.</p></details>
+<p class="s">Ratings are only available for Daraz. Men, women and kids come from what each store says about the product.</p></details>
 <div id="chips"></div><div id="count" role="status"></div><div id="list"></div><button id="more" hidden>Show more</button></main>
 <section class="band" id="banks"><h2>Men's brands with a bank card offer</h2><p class="s">Biggest discount first. We hide an offer when its end date passes. Most are for paying in the shop, so ask before you order online.</p><div id="brands"></div>
 <div class="cols" style="margin-top:36px">
@@ -101,7 +106,7 @@ return z.some(x=>/^free/i.test(x)||(/^(X*S|M|L|X+L|\dXL)$/.test(x)?!T||x===T:/Je
 // Best: brand stores with several sizes, then brands with one size, then marketplaces, then doubtful discounts
 const tier=d=>d.off>=85?3:shops.includes(d.store)?2:one(d)&&!$('mine').checked?1:0;
 by.best=(a,b)=>tier(a)-tier(b)||b.off-a.off||cut(b)-cut(a);
-const who={M:'Male',F:'Female',K:'Kids',MF:'Male and female'};
+const who={M:'Men',F:'Women',K:'Kids',MF:'Men and women'};
 const pic=u=>link(u)+(/cdn\.shopify\.com/.test(u)?(u.includes('?')?'&amp;':'?')+'width=400':'');
 let read={};
 // Bank card offers by store. Ended ones are hidden, using the date in Pakistan.
@@ -110,8 +115,8 @@ const day=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',mont
 const less=(d,o)=>Math.min(d.now*o.off/100,o.cap||Infinity);
 const deal=(d,b)=>(offers[d.store]||[]).filter(o=>!b||b==='*'||o.bank===b).sort((x,y)=>less(d,y)-less(d,x))[0];
 const terms=o=>[o.cap?`Save up to ${rs(o.cap)}`:'Limit not listed',o.days&&`${o.days} only`,o.city,o.end?`ends ${day(o.end)}`:'end date not listed'].filter(Boolean).join(', ');
-const cardOffer=d=>{const o=deal(d,$('bank').value);return o?`<div class="k"><strong>Could be ${rs(Math.round(d.now-less(d,o)))} with ${esc(o.bank)}</strong>${+o.off}% off. Card: ${esc(o.card)}. ${esc(terms(o))}. Ask first if it works on sale items.</div>`:''};
-const card=d=>`<a class="d" href="${link(d.url)}" target="_blank" rel="noopener"><div class="p">${d.img?`<img loading="lazy" alt="" src="${pic(d.img)}">`:''}<span class="off">${+d.off}% off</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">You save ${rs(cut(d))}</div><div class="s">${esc([d.store,d.brand,who[d.sex]].filter(Boolean).join(', '))}</div>${cardOffer(d)}${d.sizes?`<div class="s">Sizes: ${esc(d.sizes.join(', '))}</div>`:''}${one(d)?`<div class="w">Only size ${esc(d.sizes[0])} left</div>`:''}${d.rate?`<div class="s">Rated ${+(+d.rate).toFixed(1)} out of 5</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Price dropped by ${rs(d.dropped)}</div>`:d.lowest?'<div class="w">Lowest price we have seen</div>':''}${d.at||read[d.store]?`<div class="s">Price checked ${when(d.at||read[d.store])}</div>`:''}${d.off>=85?'<div class="w">Very big discount: check the old price is real</div>':''}</a>`;
+const cardOffer=d=>{const o=deal(d,$('bank').value);return o?`<div class="k"><strong>Could be ${rs(Math.round(d.now-less(d,o)))} with ${esc(o.bank)}</strong><details><summary>See card and rules</summary>${+o.off}% off. Card: ${esc(o.card)}. ${esc(terms(o))}. Ask first if it works on sale items.</details></div>`:''};
+const card=d=>`<article class="d"><a href="${link(d.url)}" target="_blank" rel="noopener"><div class="p">${esc(d.store)}${d.img?`<img loading="lazy" alt="" src="${pic(d.img)}">`:''}<span class="off">${+d.off}% off</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">${esc([d.store,d.brand,who[d.sex]].filter(Boolean).join(', '))}</div></a>${cardOffer(d)}${d.sizes?`<div class="s">Sizes: ${esc(d.sizes.join(', '))}</div>`:''}${one(d)?`<div class="w">Only size ${esc(d.sizes[0])} left</div>`:''}${d.rate?`<div class="s">Rated ${+(+d.rate).toFixed(1)} out of 5</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Price dropped by ${rs(d.dropped)}</div>`:d.lowest?'<div class="w">Lowest price we have seen</div>':''}${d.at||read[d.store]?`<div class="s">Price checked ${when(d.at||read[d.store])}</div>`:''}${d.off>=85?'<div class="w">Very big discount: check the old price is real</div>':''}</article>`;
 const draw=()=>{$('list').innerHTML=shown.slice(0,n).map(card).join('');$('more').hidden=shown.length<=n};
 const order=(a,b)=>{const z=['XXS','XS','S','M','L','XL','XXL','3XL','4XL'],i=z.indexOf(a),j=z.indexOf(b);return (i<0)-(j<0)||i-j||a.localeCompare(b,'en',{numeric:true})};
 const fill=(k,c)=>{const e=$(k),v=e.value;let o=[...c].filter(([x])=>x!=='');if(k==='size'||k==='brand')o=o.sort((a,b)=>b[1]-a[1]).slice(0,k==='size'?90:300);
@@ -126,14 +131,23 @@ if(miss>1)continue;if(!miss)shown.push(d);
 if(!miss||bad==='sex'){sc['']++;for(const x of s)sc[x]++}
 for(const k of lists)if(!miss||bad===k)for(const x of vals[k](d))cnt[k].set(x,(cnt[k].get(x)||0)+1)}
 shown.sort(by[v.sort]);n=48;draw();lists.forEach(k=>fill(k,cnt[k]));
-for(const b of $('sex').children){b.setAttribute('aria-pressed',b.dataset.v===sex);let m=b.querySelector('small');if(!m)b.append(m=document.createElement('small'));m.textContent=sc[b.dataset.v].toLocaleString()}
+for(const b of $('sex').children){b.setAttribute('aria-pressed',b.dataset.v===sex);let m=b.querySelector('small');if(!m)b.append(m=document.createElement('small'));m.textContent=ready?sc[b.dataset.v].toLocaleString():''}
+const press=(b,x)=>b.setAttribute('aria-pressed',!!x);quick();
+$('cats').innerHTML=[['','Everything'],...[...$('cat').options].slice(1).filter(o=>o.value!=='Other').map(o=>[o.value,o.value]).sort((a,b)=>top3(a)-top3(b)),['Other','Other']].map(([k,x])=>`<button class="pill" data-c="${esc(k)}" aria-pressed="${v.cat===k}">${esc(x)}</button>`).join('');
+for(const b of $('picks').children){const {k,w}=b.dataset;press(b,k?w?v[k]===w:t[k]:sex==='M'&&v.sort==='best')}
 const on=[...ids.filter(i=>i!=='sort'&&v[i]).map(i=>[i,i==='q'?`"${v.q}"`:$(i).tagName==='SELECT'?(lists.includes(i)?v[i]:$(i).selectedOptions[0].text):`${$(i).parentElement.firstChild.data} ${v[i]}`]),...ticks.filter(i=>t[i]).map(i=>[i,$(i).parentElement.textContent])];
-if(sex)on.unshift(['sex',{M:'Male',F:'Female',K:'Kids','-':'Not stated'}[sex]]);
+if(sex)on.unshift(['sex',{M:'Men',F:'Women',K:'Kids'}[sex]]);
 $('chips').innerHTML=on.map(([i,x])=>`<button data-i="${i}" aria-label="Remove filter ${esc(x)}">${esc(x)} ×</button>`).join('')+(on.length?'<button class="x" data-i="all">Clear all</button>':'');
 $('count').textContent=!ready?'Showing the top deals while the rest load…':shown.length?`${shown.length.toLocaleString()} deals found`:'No deals match. Try removing a filter.';
 if(ready)try{localStorage.deals3=JSON.stringify([sex,...ids.map(i=>v[i]),...ticks.map(i=>t[i])])}catch{}};
-const men=bank=>{[...ids,...ticks.filter(i=>i!=='mine')].forEach(clear);sex='M';$('sort').value='best';$('bank').value=bank;turn++;$('live').hidden=true;filter();$('count').scrollIntoView({behavior:'smooth',block:'start'})};$('men').onclick=()=>men('');$('menb').onclick=()=>men('*');
-$('quick').onclick=e=>{const q=e.target.dataset.q;if(q){sex='M';$('q').value=q;filter();search();$('live').scrollIntoView({behavior:'smooth',block:'start'})}};
+const men=()=>{[...ids,...ticks.filter(i=>i!=='mine')].forEach(clear);sex='M';$('sort').value='best';turn++;$('live').hidden=true;filter();$('count').scrollIntoView({behavior:'smooth',block:'center'})};$('men').onclick=men;
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(c===undefined)return;$('cat').value=c;$('type').value='';filter()};
+$('picks').onclick=e=>{const {k,w}=e.target.dataset,e2=k&&$(k);if(!k)return;if(k==='mine'&&!my.some(i=>$(i).value)){$('box').open=true;$('mt').scrollIntoView({behavior:'smooth',block:'center'});$('mt').focus({preventScroll:true});return}
+if(w)e2.value=e2.value===w?'':w;else e2.checked=!e2.checked;filter()};
+const popular={M:['Jeans','Shirt','Kurta','Shalwar kameez','Hoodie','Jacket','Sneakers','Formal shoes','Perfume','Watch'],F:['Lawn suit','Kurti','Dress','Abaya','Handbag','Heels','Sandals','Makeup','Perfume'],K:['Boys shirt','Girls dress','School shoes','Baby clothes','Toys']};
+const top3=([c])=>(['Clothing','Shoes','Bags and accessories'].indexOf(c)+4)%4;
+const quick=()=>{$('quick').innerHTML='<span>Popular:</span>'+popular[sex in popular?sex:'M'].map(x=>`<button data-q="${x}">${x}</button>`).join('')};
+$('quick').onclick=e=>{const q=e.target.dataset.q;if(!q)return;if(!(sex in popular))sex='M';$('q').value=q;filter();search();$('live').scrollIntoView({behavior:'smooth',block:'start'})};
 try{const s=JSON.parse(localStorage.mysize);my.forEach((i,j)=>$(i).value=s[j]||'')}catch{}
 for(const i of my)$(i).addEventListener('input',()=>{try{localStorage.mysize=JSON.stringify(my.map(i=>$(i).value))}catch{}$('mine').checked=my.some(i=>$(i).value);filter()});
 const clear=i=>{if(i==='sex')sex='';else if(ticks.includes(i))$(i).checked=false;else if(i==='sort')$(i).value='off';else $(i).value=''};
@@ -158,8 +172,8 @@ $('q').addEventListener('input',()=>{if(!$('q').value.trim()){turn++;$('live').h
 for(const i of ['lo','hi','off'])$(i).addEventListener('input',()=>{if(seenLive)drawLive()});
 $('chips').onclick=e=>{const i=e.target.dataset.i;if(!i)return;i==='all'?['sex',...ids.filter(x=>x!=='sort'),...ticks].forEach(clear):clear(i);if(!$('q').value){turn++;$('live').hidden=true}filter()};
 let wait;for(const i of [...ids,...ticks])$(i).addEventListener('input',()=>{clearTimeout(wait);if(i==='cat')$('type').value='';wait=setTimeout(filter,$(i).tagName==='INPUT'&&!ticks.includes(i)?250:0)});
-$('list').addEventListener('load',e=>e.target.closest('.p')?.classList.add('ok'),true);$('more').onclick=()=>{n+=48;draw()};
-if(innerWidth<700)$('box').open=false;
+// a picture that fails to load is removed, and the store name behind it shows
+addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);$('more').onclick=()=>{n+=48;draw()};
 const calc=()=>{const p=+$('cp').value||0,cap=+$('cc').value||Infinity,s=Math.min(p*Math.min(100,+$('co').value||0)/100,cap);$('calc').innerHTML=`<span class="big">${rs(Math.round(p-s))}</span><br>Your bank saves you ${rs(Math.round(s))}`};['cp','co','cc'].forEach(i=>$(i).oninput=calc);calc();
 const banks=get('banks.json').then(b=>{const top=Math.max(...b.overall.map(x=>x.offers));$('bd').textContent=new Date(b.checked+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 $('overall').innerHTML=b.overall.map(x=>`<div class="r"><div><a href="${link(x.src)}">${esc(x.bank)}</a><strong>${(+x.offers).toLocaleString()} offers</strong></div><i style="width:${x.offers/top*100}%"></i><span class="s">${[x.avg&&`${+x.avg}% off on average`,x.max&&`up to ${+x.max}% off`,esc(x.note)].filter(Boolean).join(', ')}</span></div>`).join('');
@@ -167,13 +181,13 @@ $('online').innerHTML=b.online.map(x=>`<div class="o"><span><a href="${link(x.sr
 const c=b.cards.filter(good),g={};for(const o of c){if(o.store)(offers[o.store]||=[]).push(o);if(o.men)(g[o.brand]||=[]).push(o)}
 $('bank').append(...[...new Set(c.filter(o=>o.store).map(o=>o.bank))].sort().map(x=>new Option(x,x)));
 $('brands').innerHTML=Object.entries(g).map(([k,v])=>[k,v.sort((x,y)=>y.off-x.off||(y.cap||0)-(x.cap||0))]).sort((x,y)=>y[1][0].off-x[1][0].off).map(([k,v])=>`<div><h3><a href="${link(v[0].src)}">${esc(k)}</a></h3>${v.map(o=>`<div class="o"><span>${esc(o.bank)}<br><span class="s">Card: ${esc(o.card)}. ${esc(terms(o))}</span></span><strong>${+o.off}% off</strong></div>`).join('')}${v[0].store?`<button data-s="${esc(v[0].store)}">See men's deals</button>`:'<p class="s">Not in our saved deals yet.</p>'}</div>`).join('')||'<p>No offer is running right now.</p>'}).catch(()=>{$('overall').textContent='Bank offers did not load.'});
-$('brands').onclick=e=>{const s=e.target.dataset.s;if(!s)return;men('');const e2=$('store');if(![...e2.options].some(o=>o.value===s))e2.add(new Option(s,s));e2.value=s;filter()};
+$('brands').onclick=e=>{const s=e.target.dataset.s;if(!s)return;men();const e2=$('store');if(![...e2.options].some(o=>o.value===s))e2.add(new Option(s,s));e2.value=s;filter()};
 const use=d=>{all=d;for(const x of all)x.k=`${x.title} ${x.store} ${x.cat} ${x.type} ${x.brand||''}`.toLowerCase()};
 Promise.all([get('top.json'),banks]).then(([d])=>{if(!ready){use(d);filter()}}).catch(()=>{});
 Promise.all([get('meta.json'),get('deals.json'),banks]).then(([m,d])=>{ready=true;use(d);read=Object.fromEntries(m.stores.map(s=>[s.name,s.checked]));newest=d.reduce((a,x)=>x.since>a?x.since:a,'');
-const ok=m.stores.filter(s=>s.deals),new_=ok.map(s=>s.checked).sort().at(-1),old=ok.map(s=>s.oldest||s.checked).sort()[0];$('sum').textContent=`${d.length.toLocaleString()} discounted products from ${ok.length} stores, biggest discount first. Prices were checked ${old===new_?when(new_):`between ${when(old)} and ${when(new_)}`}.`;
-$('sl').innerHTML=m.stores.map(s=>`<p><a href="${link(s.url)}">${esc(s.name)}</a>: ${s.ok?`${(+s.products).toLocaleString()} products checked, ${(+s.deals).toLocaleString()} on sale${s.partial?' (part of the store only)':''}`:s.deals?`showing ${(+s.deals).toLocaleString()} deals from ${when(s.checked)}. Latest check: ${esc(s.error)}`:`no data. ${esc(s.error)}`}</p>`).join('');
+const ok=m.stores.filter(s=>s.deals),new_=ok.map(s=>s.checked).sort().at(-1),old=ok.map(s=>s.oldest||s.checked).sort()[0];$('sum').textContent=`${d.length.toLocaleString()} deals from ${ok.length} stores. Prices checked ${old===new_?when(new_):`between ${when(old)} and ${when(new_)}`}.`;
+$('sl').innerHTML=[...m.stores].sort((a,b)=>!a.deals-!b.deals).map(s=>`<p><a href="${link(s.url)}">${esc(s.name)}</a>: ${s.ok?`${(+s.products).toLocaleString()} products checked, ${(+s.deals).toLocaleString()} on sale${s.partial?' (part of the store only)':''}`:s.deals?`showing ${(+s.deals).toLocaleString()} deals from ${when(s.checked)}. Latest check: ${esc(s.error)}`:`we cannot read this one, so open their website yourself. ${esc(s.error)}`}</p>`).join('');
 const used=sex||ticks.some(i=>$(i).checked)||ids.some(i=>$(i).value!==(i==='sort'?'off':''));
-if(!used)try{const a=JSON.parse(localStorage.deals3);sex=a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
+if(!used)try{const a=JSON.parse(localStorage.deals3);sex=a[0]==='-'?'':a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
 if(!$('sort').value)$('sort').value='off';if(!$('bank').value)$('bank').value='';filter()}).catch(()=>{$('sum').textContent='The deals did not load. Check your internet and open the page again.'});
 </script></body></html>
