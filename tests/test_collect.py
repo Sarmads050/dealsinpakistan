@@ -107,4 +107,14 @@ class C(unittest.TestCase):
         self.assertEqual(c.product("", "Belted Coat", "Clothing"), ("Clothing", "Jackets and coats"))
         self.assertEqual([c.size(x) for x in ("X-Large", "40/7", "small", "EUR 42", "UK 8")], ["XL", "40", "S", "42", "UK 8"])
 
+class Banks(unittest.TestCase):
+    def test_offers(self):
+        import datetime, json, pathlib
+        root = pathlib.Path(__file__).parent.parent
+        names = {s[0] for s in json.loads((root / "collector/stores.json").read_text())["shopify"]} | {"Daraz", ""}
+        for o in json.loads((root / "site/data/banks.json").read_text())["cards"]:
+            self.assertIn(o["store"], names)
+            self.assertTrue(0 < o["off"] <= 100 and (o["cap"] is None or o["cap"] > 0) and o["src"].startswith("https://"))
+            if o["end"]: datetime.date.fromisoformat(o["end"])
+
 if __name__ == "__main__": unittest.main()

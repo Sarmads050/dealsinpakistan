@@ -3,7 +3,7 @@
 - `collector/stores.json`: stores ki list. Naya Shopify store: `["Naam","domain","Category"]` ek line add karein.
 - `python3 collector/collect.py`: sab stores se discounts jama karta hai (koi install nahi chahiye).
 - `python3 -m http.server -d site 8000`: website local dekhein.
-- `site/data/banks.json`: bank offers, haath se update hote hain.
+- `site/data/banks.json`: bank offers, haath se update hote hain. `cards` mein brand ki card offers hain; `end` tareekh guzarne par website offer khud chhupa deti hai.
 - `./update.sh`: data jama karta hai, `data` branch par rakhta hai aur website update karta hai. Jo store mana kare (HTTP 403 ya bot check) use chhor deta hai; us ke purane deals 3 din tak rehte hain.
 - `.github/workflows/update.yml`: har 6 ghante `update.sh` chalata hai aur website publish karta hai.
 
