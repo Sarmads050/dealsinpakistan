@@ -1,4 +1,4 @@
-import datetime as dt, json, sys, tempfile, threading, unittest
+import datetime as dt, json, sys, tempfile, threading, unittest, unittest.mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collector"))
@@ -32,7 +32,7 @@ class T(unittest.TestCase):
         host = f"127.0.0.1:{srv.server_port}"
         cfg = {"shopify": [["Shop", host, "Clothing", "F"]]}
         with tempfile.TemporaryDirectory() as t:
-            t, web, day = Path(t), collect.Web("http", 0), dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+            t, web, day = Path(t), collect.Web("http", 0, 0), dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
             deals, stores = collect.run(cfg, t, web, day)
             # sorted by discount; short page does not stop paging; sold out and undiscounted skipped
             self.assertEqual([(d["id"], d["off"]) for d in deals], [("Shop:4", 75), ("Shop:1", 50)])
@@ -53,10 +53,22 @@ class T(unittest.TestCase):
         with self.assertRaises(collect.Blocked): web.json(f"http://{host}/x?a=1&page=9")
         srv.shutdown()
 
+class Slow(unittest.TestCase):
+    def test_stops_when_refused(self):
+        calls = []
+        def refuse(*a, **k):
+            calls.append(1)
+            raise collect.urllib.error.HTTPError("u", 403, "no", {}, None)
+        web = collect.Web(pause=0, cooldown=0)
+        with unittest.mock.patch("urllib.request.urlopen", refuse):
+            for _ in range(5):
+                with self.assertRaises((collect.Blocked, collect.urllib.error.HTTPError)): web.raw("https://x/")
+        self.assertEqual(len(calls), 3)
+
 class C(unittest.TestCase):
     def test_audience(self):
         a = collect.classify.audience
-        self.assertEqual([a("Women's Shirt"), a("Men Polo"), a("Boys Tee", "Men"), a("Watch for Men & Women"), a("Mug"), a("Suit", "Mens_SP"), a("Shirt", default="F")], ["F", "M", "K", "MF", "", "M", "F"])
+        self.assertEqual([a("Women's Shirt"), a("Men Polo"), a("Boys Tee", "Men"), a("Watch for Men & Women"), a("Mug"), a("Handbag for Girls and Ladies"), a("Suit", "Mens_SP"), a("Shirt", default="F")], ["F", "M", "K", "MF", "", "F", "M", "F"])
     def test_words(self):
         c = collect.classify
         self.assertEqual(c.product("", "Cream Bootcut Jeans", "Clothing"), ("Clothing", "Jeans"))

@@ -4,7 +4,7 @@
 Shopify stores publish /products.json with `price` and `compare_at_price`;
 Daraz category pages answer with JSON. robots.txt is honoured for every request.
 """
-import argparse, datetime as dt, json, re, sys, time, urllib.error, urllib.request
+import argparse, datetime as dt, json, re, sys, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -40,16 +40,36 @@ def robots(text):
 
 
 class Web:
-    def __init__(self, scheme="https", pause=0.6):
-        self.scheme, self.pause, self.rules = scheme, pause, {}
+    """Fetches politely: at most one request per `pause` seconds, however many threads use it."""
+    def __init__(self, scheme="https", pause=1.0, cooldown=90):
+        self.scheme, self.pause, self.cooldown, self.rules = scheme, pause, cooldown, {}
+        self.lock, self.next, self.refused = threading.Lock(), 0.0, 0
+
+    def turn(self):
+        with self.lock:
+            wait = self.next - time.monotonic()
+            self.next = max(self.next, time.monotonic()) + self.pause
+        if wait > 0:
+            time.sleep(wait)
 
     def raw(self, url):
         req = urllib.request.Request(url, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})", "Accept": "application/json,text/plain,*/*"})
         for attempt in range(3):
+            if self.refused >= 3:       # several refusals in a row: we are not welcome now, stop asking
+                raise Blocked("The stores asked us to slow down; trying again next time")
+            self.turn()
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
-                    return r.read().decode("utf-8", "replace")
+                    body = r.read().decode("utf-8", "replace")
+                self.refused = 0
+                return body
             except urllib.error.HTTPError as e:
+                if e.code in (403, 430):    # Shopify's way of saying "too fast"
+                    self.refused += 1
+                    if attempt == 0 and self.refused < 3:
+                        with self.lock:
+                            self.next = time.monotonic() + self.cooldown
+                        continue
                 if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
                     raise
                 wait = e.headers.get("Retry-After", "")
@@ -72,9 +92,7 @@ class Web:
     def json(self, url):
         if not self.allowed(url):
             raise Blocked("The store does not allow bots here")
-        body = self.raw(url)
-        time.sleep(self.pause)
-        return json.loads(body)
+        return json.loads(self.raw(url))
 
 
 def number(v):
@@ -193,7 +211,7 @@ def reason(e):
     return f"Problem: {e}"[:120]
 
 
-def run(cfg, data, web, now=None, merge=False):
+def run(cfg, data, web, now=None, merge=False, daraz_web=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     today = now.date().isoformat()
     old_deals = load(data / "deals.json", [])
@@ -202,7 +220,7 @@ def run(cfg, data, web, now=None, merge=False):
 
     jobs = [(s[0], s[1], lambda s=s: shopify(web, *s)) for s in cfg["shopify"]]
     if cfg.get("daraz_categories"):
-        jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(web, cfg["daraz_categories"], cfg.get("daraz_pages", 5))))
+        jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(daraz_web or web, cfg["daraz_categories"], cfg.get("daraz_pages", 5))))
 
     def one(job):
         name, domain, fn = job
@@ -260,4 +278,4 @@ if __name__ == "__main__":
         cfg["shopify"] = [s for s in cfg["shopify"] if s[0].lower() in want]
         if "daraz" not in want:
             cfg["daraz_categories"] = []
-    run(cfg, a.data, Web(), merge=bool(a.only))
+    run(cfg, a.data, Web(), merge=bool(a.only), daraz_web=Web(pause=0.5))

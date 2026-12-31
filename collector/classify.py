@@ -15,9 +15,11 @@ def audience(*sources, default=""):
     """'M', 'F', 'K' or a mix such as 'MF'; '' when the store does not say. Earlier sources win."""
     for s in sources:
         w = words(s)
-        if KIDS.search(w):
-            return "K"
         got = ("M" if MEN.search(w) else "") + ("F" if WOMEN.search(w) else "")
+        kid = KIDS.search(w)
+        # "handbag for girls and ladies" is for adults; "kids" or "baby" always means kids
+        if kid and not (got and re.fullmatch(r"girls?|boys?|teens?", kid[1])):
+            return "K"
         if got:
             return got
     return default
