@@ -122,6 +122,19 @@ class Pages(unittest.TestCase):
         d = deals[0]
         self.assertEqual((d["off"], d["sizes"], d["sex"], d["type"], d["img"]), (50, ["M", "L"], "M", "Jackets and coats", "https://cdn.shopify.com/a.webp?v=1"))
 
+class Due(unittest.TestCase):
+    def test_due(self):
+        import datetime as dt, pathlib, sys
+        sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+        from due import due
+        now = dt.datetime(2027, 1, 1, 12, tzinfo=dt.timezone.utc)
+        at = lambda h: (now - dt.timedelta(hours=h)).isoformat(timespec="minutes")
+        meta = lambda tried, *read: {"updated": at(tried), "stores": [{"deals": 1, "checked": at(h)} for h in read] + [{"deals": 0, "checked": ""}]}
+        self.assertFalse(due(meta(1, 1, 1, 1), now))      # just done
+        self.assertTrue(due(meta(6, 6, 6, 6), now))       # normal
+        self.assertFalse(due(meta(1, 7, 7, 1), now))      # refused an hour ago: wait
+        self.assertTrue(due(meta(2.5, 8, 8, 2.5), now))   # refused earlier: try again
+
 class Banks(unittest.TestCase):
     def test_offers(self):
         import datetime, json, pathlib

@@ -1,6 +1,6 @@
 name: Update and publish site
 # Every 6 hours: collect deals, save them on the `data` branch, publish the site.
-# GitHub often skips scheduled runs, so we ask twice an hour and only work when the prices are 5.5 hours old.
+# GitHub often skips scheduled runs, so we ask twice an hour and `due.py` says if it is time to work.
 # A push to main only publishes. Stores that refuse us are skipped and shown as such.
 on:
   push: {branches: [main]}
