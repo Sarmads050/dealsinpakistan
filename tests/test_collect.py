@@ -84,6 +84,13 @@ class Partial(unittest.TestCase):
         self.assertIn("/new/", calls[0] + calls[1] + calls[2] + calls[3])
         self.assertEqual(read["new"], "2027-01-05T00:00+00:00")
 
+class Codes(unittest.TestCase):
+    def test_codes(self):
+        f = lambda s, h: collect.classify.code_audience(s, "https://x/products/" + h)
+        self.assertEqual([f("Gul Ahmed", "loose-fit-tees-mn-ts-ss25-030"), f("Gul Ahmed", "sweater-wm-swt-ws26-059"), f("Gul Ahmed", "gift-box"),
+                          f("J. Junaid Jamshed", "green-kurta-jjkpa3393"), f("J. Junaid Jamshed", "printed-3pc-jlu264381u"), f("Breakout", "26fmd416-lbu"),
+                          f("Bata", "m-1")], ["M", "F", "", "M", "", "M", ""])
+
 class C(unittest.TestCase):
     def test_audience(self):
         a = collect.classify.audience

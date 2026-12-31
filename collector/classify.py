@@ -114,3 +114,23 @@ def options(p, variants):
     pick = lambda want: dict.fromkeys(str(v.get(f"option{i + 1}") or "") for i, n in enumerate(names[:3]) if re.search(want, n) for v in variants)
     sizes = [size(s) for s in pick("size") if s and not re.match(r"(default|standard|std|un ?stitch)", s, re.I)]
     return list(dict.fromkeys(sizes)), [c for c in pick("colou?r|shade") if c]
+
+
+# Some stores say who a product is for only in the product code at the end of its address.
+CODES = {s: (re.compile(m), re.compile(f)) for s, m, f in [
+    ("Gul Ahmed", r"(?:^|-)mn(?:-|[a-z]{2,}\d)", r"(?:^|-)wm(?:-|[a-z]{2,}\d)"),
+    ("J. Junaid Jamshed", r"-(jjk|jck|jcwk|jjswt|jjswa|jjms)", r"$^"),
+    ("Bonanza Satrangi", r"(?:^|-)m[pu]\d", r"(?:^|-)w[pu]\d"),
+    ("Servis", r"^m-", r"$^"),
+    ("Saya", r"-m[a-z]{2,4}-\d", r"-w[a-z\d]{1,4}-\d"),
+    ("Breakout", r"^\d\d[fw]m[a-z]\d", r"^\d\d[fw]w[a-z]\d"),
+    ("Ndure", r"-m-", r"$^"),
+    ("Edenrobe", r"-em[tb][a-z]*\d", r"-ew[a-z]*\d"),
+]}
+
+
+def code_audience(store, url):
+    """'M', 'F' or '' from the store's own product code."""
+    men, women = CODES.get(store, (None, None))
+    handle = url.rsplit("/", 1)[-1].lower()
+    return "" if not men else "M" if men.search(handle) else "F" if women.search(handle) else ""

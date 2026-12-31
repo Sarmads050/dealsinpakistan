@@ -268,6 +268,8 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
     deals = [d for _, ds in results for d in ds if d["off"] < MISTAKE]
     current = {}
     for d in deals:
+        if not d.get("sex"):
+            d["sex"] = classify.code_audience(d["store"], d["url"])
         first, low, last = history.get(d["id"], [today, d["now"], d["now"]])
         d["since"] = first
         d["lowest"] = d["now"] <= low and first < today
