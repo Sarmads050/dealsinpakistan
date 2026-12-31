@@ -14,7 +14,7 @@ import classify
 HERE = Path(__file__).resolve().parent
 AGENT = "SastaBot/1.0"
 KEEP_DAYS = 3        # if a store fails, keep its last good deals this long
-MISTAKE = 95         # "Rs 99,999,999, now Rs 200" is a placeholder price, not a sale
+MISTAKE = 85         # a bigger "discount" than this is nearly always a wrong price or an invented old price
 MAX_PAGES = 100      # Shopify refuses anything past page*limit = 25,000
 MULTI_BRAND = {"Bagallery", "Highfy"}     # stores whose `vendor` field is a real brand
 
@@ -107,14 +107,29 @@ def number(v):
         return 0.0
 
 
+SMALL = {"Socks", "Shoe care", "Caps and hats", "Shawls and scarves", "Sleepwear and innerwear", "Jewellery", "Wallets and belts"}
+PART = re.compile(r"strap|chain|hanger|holder|organi[sz]er|flyer|zip ?lock|packing|cover|insole|heel (pad|cushion|protector|liner)|lace|keychain|pouch|patch|button|pack of|\bbelt\b|\btie\b|gloves?|mask|\bcap\b|sleeves?", re.I)
+
+
+def believable(d):
+    """False for prices no real product has: a Rs 6 handbag, or fabric priced by the inch.
+
+    Sellers put such prices in to be seen first, so only cheap things (socks, spare parts) may be cheap."""
+    if d["off"] >= MISTAKE or re.search("loose fabric", d["title"], re.I):
+        return False
+    floor = 30
+    if d["type"] not in SMALL and not PART.search(d["title"]):
+        floor = {"Clothing": 120, "Shoes": 150}.get(d["cat"], floor)
+        floor = {"Bags": 200, "Watches": 150}.get(d["type"], floor)
+    return d["now"] >= floor
+
+
 def deal(store, pid, title, now, was, url, **more):
     if not 0 < now < was:
         return None
     off = int((1 - now / was) * 100)
     if not 1 <= off < MISTAKE:
         return None
-    if re.search(r"loose fabric", title, re.I):
-        more["info"] = "Loose fabric: the price may be for a small unit"
     return {"id": f"{store}:{pid}", "store": store, "title": title.strip()[:140], "now": round(now), "was": round(was), "off": off, "url": url, **more}
 
 
@@ -319,7 +334,7 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
     done = {s["name"] for s, _ in results}
     if merge:       # --only: leave every other store as it was
         results += [(s, [d for d in old_deals if d["store"] == n]) for n, s in old_meta.items() if n not in done]
-    deals = [d for _, ds in results for d in ds if d["off"] < MISTAKE]
+    deals = [d for _, ds in results for d in ds if believable(d)]
     current = {}
     for d in deals:
         if not d.get("sex"):
@@ -331,6 +346,8 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
         current[d["id"]] = [first, min(low, d["now"]), d["now"]]
     deals.sort(key=lambda d: (-d["off"], -(d["was"] - d["now"]), d["id"]))
     stores = [s for s, _ in results]
+    for s in stores:
+        s["deals"] = sum(d["store"] == s["name"] for d in deals)
     for s in stores:
         if s["name"] == "Daraz":
             s["read"] = read

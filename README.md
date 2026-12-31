@@ -9,6 +9,6 @@
 
 Hudood: jo store apni public product list band rakhta hai us ka data nahi aata; site par uska naam aur wajah dikhti hai. Daraz se har category ke pehle 5 safhe aate hain (`daraz_pages`), poora Daraz nahi.
 
-95% ya us se zyada "discount" ko qeemat ki ghalti samajh kar nikaal diya jata hai. Shopify ek store ke 25,000 products se aage nahi deta.
+`believable()`: Rs 6 ka bag jaisi namumkin qeematein aur 85% ya us se zyada "discount" ko qeemat ki ghalti samajh kar nikaal diya jata hai. Shopify ek store ke 25,000 products se aage nahi deta.
 - `collector/classify.py` ka `CODES`: product code se male ya female pehchanta hai.
 - Live search: `site/index.html` seedha Shopify Catalog se poochta hai, sirf jab koi search kare. Nateeje save nahi hote (Shopify ke rules). `site/agent-profile.json` is ki pehchan hai aur jsDelivr se di jati hai.

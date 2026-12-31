@@ -74,10 +74,10 @@ option:disabled{color:var(--mute)}
 <label>Customer rating<select id="rate"><option value="">Any rating</option><option value="4">4 stars or more</option><option value="4.5">4.5 stars or more</option></select></label>
 <label>Bank card offer<select id="bank"><option value="">Any deal</option><option value="*">Any bank card offer</option></select></label>
 </div>
-<div class="c"><label><input type="checkbox" id="fresh">New deals only</label><label><input type="checkbox" id="drop">Price just dropped</label><label><input type="checkbox" id="best">Lowest price we have seen</label><label><input type="checkbox" id="safe">Hide doubtful discounts</label></div>
+<div class="c"><label><input type="checkbox" id="fresh">New deals only</label><label><input type="checkbox" id="drop">Price just dropped</label><label><input type="checkbox" id="best">Lowest price we have seen</label></div>
 <h3>My size</h3><div class="f"><label>Shirt or suit<select id="mt"><option value="">Not set</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option></select></label><label>Waist (inches)<select id="mw"><option value="">Not set</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option></select></label><label>Shoes (EU)<select id="ms"><option value="">Not set</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option></select></label></div>
 <div class="c"><label><input type="checkbox" id="mine">Show only my size</label></div><p class="s">Your sizes stay on this phone or computer. Clothes and shoes with no size listed are hidden. UK shoe sizes are matched roughly for men, so check the store's size chart.</p>
-<p class="s">Ratings are only available for Daraz. Men, women and kids come from what each store says about the product.</p></details>
+<p class="s">Prices that cannot be real, such as a bag for Rs 6, are left out. Ratings are only available for Daraz. Men, women and kids come from what each store says about the product.</p></details>
 <div id="chips"></div><div id="count" role="status"></div><div id="list"></div><button id="more" hidden>Show more</button></main>
 <section class="band" id="banks"><h2>Men's brands with a bank card offer</h2><p class="s">Biggest discount first. We hide an offer when its end date passes. Most are for paying in the shop, so ask before you order online.</p><div id="brands"></div>
 <div class="cols" style="margin-top:36px">
@@ -93,7 +93,7 @@ option:disabled{color:var(--mute)}
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rs=n=>'Rs '+Number(n).toLocaleString('en-PK'),link=u=>/^https:\/\//.test(u)?esc(u):'#';
 const get=async f=>{const r=await fetch('data/'+f);if(!r.ok)throw Error(f);return r.json()};
 const when=s=>s?new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}):'never';
-const lists=['cat','type','store','brand','size','col'],ids=['q',...lists,'off','lo','hi','save','rate','bank','sort'],ticks=['fresh','drop','best','safe','mine'],my=['mt','mw','ms'];
+const lists=['cat','type','store','brand','size','col'],ids=['q',...lists,'off','lo','hi','save','rate','bank','sort'],ticks=['fresh','drop','best','mine'],my=['mt','mw','ms'];
 const none=[''],vals={cat:d=>[d.cat],type:d=>[d.type],store:d=>[d.store],brand:d=>d.brand?[d.brand]:none,size:d=>d.sizes||none,col:d=>d.colours||none};
 let all=[],shown=[],n=48,sex='',newest='',ready=false;
 const cut=d=>d.was-d.now,by={off:(a,b)=>b.off-a.off||cut(b)-cut(a),save:(a,b)=>cut(b)-cut(a),low:(a,b)=>a.now-b.now,high:(a,b)=>b.now-a.now,new:(a,b)=>b.since.localeCompare(a.since)||b.off-a.off,rate:(a,b)=>(b.rate||0)-(a.rate||0)||b.off-a.off};
@@ -103,8 +103,8 @@ const uk={6:40,7:41,8:42,9:43,10:44,11:45,12:46};
 const fits=d=>{if(!worn(d))return true;const T=$('mt').value,W=$('mw').value,S=$('ms').value;if(!T&&!W&&!S)return true;const z=d.sizes||[];
 if(d.cat==='Shoes')return !S||z.some(x=>{const v=parseFloat(x.replace(/^UK /,''));return v===+S||((d.sex||'').includes('M')&&uk[Math.floor(v)]===+S)});
 return z.some(x=>/^free/i.test(x)||(/^(X*S|M|L|X+L|\dXL)$/.test(x)?!T||x===T:/Jeans|Trousers/.test(d.type)&&/^\d{2}(\D|$)/.test(x)&&(!W||parseInt(x)===+W)))};
-// Best: brand stores with several sizes, then brands with one size, then marketplaces, then doubtful discounts
-const tier=d=>d.off>=85?3:shops.includes(d.store)?2:one(d)&&!$('mine').checked?1:0;
+// Best: brand stores with several sizes, then brands with one size, then marketplaces
+const tier=d=>shops.includes(d.store)?2:one(d)&&!$('mine').checked?1:0;
 by.best=(a,b)=>tier(a)-tier(b)||b.off-a.off||cut(b)-cut(a);
 const who={M:'Men',F:'Women',K:'Kids',MF:'Men and women'};
 const pic=u=>link(u)+(/cdn\.shopify\.com/.test(u)?(u.includes('?')?'&amp;':'?')+'width=400':'');
@@ -116,7 +116,7 @@ const less=(d,o)=>Math.min(d.now*o.off/100,o.cap||Infinity);
 const deal=(d,b)=>(offers[d.store]||[]).filter(o=>!b||b==='*'||o.bank===b).sort((x,y)=>less(d,y)-less(d,x))[0];
 const terms=o=>[o.cap?`Save up to ${rs(o.cap)}`:'Limit not listed',o.days&&`${o.days} only`,o.city,o.end?`ends ${day(o.end)}`:'end date not listed'].filter(Boolean).join(', ');
 const cardOffer=d=>{const o=deal(d,$('bank').value);return o?`<div class="k"><strong>Could be ${rs(Math.round(d.now-less(d,o)))} with ${esc(o.bank)}</strong><details><summary>See card and rules</summary>${+o.off}% off. Card: ${esc(o.card)}. ${esc(terms(o))}. Ask first if it works on sale items.</details></div>`:''};
-const card=d=>`<article class="d"><a href="${link(d.url)}" target="_blank" rel="noopener"><div class="p">${esc(d.store)}${d.img?`<img loading="lazy" alt="" src="${pic(d.img)}">`:''}<span class="off">${+d.off}% off</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">${esc([d.store,d.brand,who[d.sex]].filter(Boolean).join(', '))}</div></a>${cardOffer(d)}${d.sizes?`<div class="s">Sizes: ${esc(d.sizes.join(', '))}</div>`:''}${one(d)?`<div class="w">Only size ${esc(d.sizes[0])} left</div>`:''}${d.rate?`<div class="s">Rated ${+(+d.rate).toFixed(1)} out of 5</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Price dropped by ${rs(d.dropped)}</div>`:d.lowest?'<div class="w">Lowest price we have seen</div>':''}${d.at||read[d.store]?`<div class="s">Price checked ${when(d.at||read[d.store])}</div>`:''}${d.off>=85?'<div class="w">Very big discount: check the old price is real</div>':''}</article>`;
+const card=d=>`<article class="d"><a href="${link(d.url)}" target="_blank" rel="noopener"><div class="p">${esc(d.store)}${d.img?`<img loading="lazy" alt="" src="${pic(d.img)}">`:''}<span class="off">${+d.off}% off</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">${esc([d.store,d.brand,who[d.sex]].filter(Boolean).join(', '))}</div></a>${cardOffer(d)}${d.sizes?`<div class="s">Sizes: ${esc(d.sizes.join(', '))}</div>`:''}${one(d)?`<div class="w">Only size ${esc(d.sizes[0])} left</div>`:''}${d.rate?`<div class="s">Rated ${+(+d.rate).toFixed(1)} out of 5</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Price dropped by ${rs(d.dropped)}</div>`:d.lowest?'<div class="w">Lowest price we have seen</div>':''}${d.at||read[d.store]?`<div class="s">Price checked ${when(d.at||read[d.store])}</div>`:''}</article>`;
 const draw=()=>{$('list').innerHTML=shown.slice(0,n).map(card).join('');$('more').hidden=shown.length<=n};
 const order=(a,b)=>{const z=['XXS','XS','S','M','L','XL','XXL','3XL','4XL'],i=z.indexOf(a),j=z.indexOf(b);return (i<0)-(j<0)||i-j||a.localeCompare(b,'en',{numeric:true})};
 const fill=(k,c)=>{const e=$(k),v=e.value;let o=[...c].filter(([x])=>x!=='');if(k==='size'||k==='brand')o=o.sort((a,b)=>b[1]-a[1]).slice(0,k==='size'?90:300);
@@ -124,7 +124,7 @@ o.sort((a,b)=>order(a[0],b[0]));if(v&&!o.some(([x])=>x===v))o.unshift([v,c.get(v
 e.replaceChildren(e.options[0],...o.map(([x,m])=>new Option(`${x} (${m.toLocaleString()})`,x)));e.value=v};
 const filter=(keep)=>{const v=Object.fromEntries(ids.map(i=>[i,$(i).value])),t=Object.fromEntries(ticks.map(i=>[i,$(i).checked]));
 const w=v.q.toLowerCase().split(/\s+/).filter(Boolean),hi=+v.hi||Infinity,cnt=Object.fromEntries(lists.map(k=>[k,new Map])),sc={'':0,M:0,F:0,K:0,'-':0};shown=[];
-for(const d of all){if(d.off<+v.off||d.now<+v.lo||d.now>hi||cut(d)<+v.save||(d.rate||0)<+v.rate||(v.bank&&!deal(d,v.bank))||(t.fresh&&d.since!==newest)||(t.drop&&!d.dropped)||(t.best&&!d.lowest)||(t.safe&&d.off>=85)||(t.mine&&!fits(d))||!w.every(k=>d.k.includes(k)))continue;
+for(const d of all){if(d.off<+v.off||d.now<+v.lo||d.now>hi||cut(d)<+v.save||(d.rate||0)<+v.rate||(v.bank&&!deal(d,v.bank))||(t.fresh&&d.since!==newest)||(t.drop&&!d.dropped)||(t.best&&!d.lowest)||(t.mine&&!fits(d))||!w.every(k=>d.k.includes(k)))continue;
 const s=d.sex||'-',sm=!sex||s.includes(sex);let miss=sm?0:1,bad=sm?'':'sex';
 for(const k of lists)if(v[k]&&!vals[k](d).includes(v[k])){miss++;bad=k;if(miss>1)break}
 if(miss>1)continue;if(!miss)shown.push(d);
@@ -139,7 +139,7 @@ const on=[...ids.filter(i=>i!=='sort'&&v[i]).map(i=>[i,i==='q'?`"${v.q}"`:$(i).t
 if(sex)on.unshift(['sex',{M:'Men',F:'Women',K:'Kids'}[sex]]);
 $('chips').innerHTML=on.map(([i,x])=>`<button data-i="${i}" aria-label="Remove filter ${esc(x)}">${esc(x)} ×</button>`).join('')+(on.length?'<button class="x" data-i="all">Clear all</button>':'');
 $('count').textContent=!ready?'Showing the top deals while the rest load…':shown.length?`${shown.length.toLocaleString()} deals found`:'No deals match. Try removing a filter.';
-if(ready)try{localStorage.deals3=JSON.stringify([sex,...ids.map(i=>v[i]),...ticks.map(i=>t[i])])}catch{}};
+if(ready)try{localStorage.deals4=JSON.stringify([sex,...ids.map(i=>v[i]),...ticks.map(i=>t[i])])}catch{}};
 const men=()=>{[...ids,...ticks.filter(i=>i!=='mine')].forEach(clear);sex='M';$('sort').value='best';turn++;$('live').hidden=true;filter();$('count').scrollIntoView({behavior:'smooth',block:'center'})};$('men').onclick=men;
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(c===undefined)return;$('cat').value=c;$('type').value='';filter()};
 $('picks').onclick=e=>{const {k,w}=e.target.dataset,e2=k&&$(k);if(!k)return;if(k==='mine'&&!my.some(i=>$(i).value)){$('box').open=true;$('mt').scrollIntoView({behavior:'smooth',block:'center'});$('mt').focus({preventScroll:true});return}
@@ -161,7 +161,8 @@ $('lm').hidden=true;$('ls').textContent='Asking the stores…';
 try{const r=await fetch('https://catalog.shopify.com/api/ucp/mcp',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'content-type':'text/plain'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'search_catalog',arguments:{meta:{'ucp-agent':{profile:'https://cdn.jsdelivr.net/gh/Sarmads050/dealsinpakistan@main/site/agent-profile.json'}},catalog:{query:lq,view:'compact',context:{address_country:'PK',currency:'PKR'},filters:{ships_from:[{country:'PK'}],available:true,...(price.min||price.max?{price}:{})},pagination:{limit:10,...(cursor?{cursor}:{})}}}}})});
 if(r.status===429)throw Error('busy');const s=(await r.json()).result?.structuredContent;if(!s?.products)throw Error('bad');if(me!==turn)return;
 for(const p of s.products){seenLive++;const v=p.variants?.find(v=>v.list_price?.amount>v.price?.amount&&v.price.amount>0&&v.price.currency==='PKR'&&v.list_price.currency==='PKR');if(!v)continue;
-const now=v.price.amount/100,was=v.list_price.amount/100,o=Math.floor((was-now)/was*100);if(o<1||o>=95)continue;
+const now=v.price.amount/100,was=v.list_price.amount/100,o=Math.floor((was-now)/was*100);if(o<1||o>=85||now<100)continue;   // same idea as believable() in collect.py
+
 live.push({title:p.title,now,was,off:o,url:v.url||v.checkout_url,img:(v.media?.[0]||p.media?.[0])?.url||'',store:v.seller?.name||'',rate:p.rating?.value,at:new Date().toISOString()})}
 cursor=s.pagination?.has_next_page?s.pagination.cursor:null;$('lm').hidden=!cursor;drawLive()}
 catch(e){if(me===turn){$('ls').textContent=e.message==='busy'?'Too many live searches right now. Wait a minute and try again.':'Live search did not work. The saved deals below still work.'}}};
@@ -188,6 +189,6 @@ Promise.all([get('meta.json'),get('deals.json'),banks]).then(([m,d])=>{ready=tru
 const ok=m.stores.filter(s=>s.deals),new_=ok.map(s=>s.checked).sort().at(-1),old=ok.map(s=>s.oldest||s.checked).sort()[0];$('sum').textContent=`${d.length.toLocaleString()} deals from ${ok.length} stores. Prices checked ${old===new_?when(new_):`between ${when(old)} and ${when(new_)}`}.`;
 $('sl').innerHTML=[...m.stores].sort((a,b)=>!a.deals-!b.deals).map(s=>`<p><a href="${link(s.url)}">${esc(s.name)}</a>: ${s.ok?`${(+s.products).toLocaleString()} products checked, ${(+s.deals).toLocaleString()} on sale${s.partial?' (part of the store only)':''}`:s.deals?`showing ${(+s.deals).toLocaleString()} deals from ${when(s.checked)}. Latest check: ${esc(s.error)}`:`we cannot read this one, so open their website yourself. ${esc(s.error)}`}</p>`).join('');
 const used=sex||ticks.some(i=>$(i).checked)||ids.some(i=>$(i).value!==(i==='sort'?'off':''));
-if(!used)try{const a=JSON.parse(localStorage.deals3);sex=a[0]==='-'?'':a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
+if(!used)try{const a=JSON.parse(localStorage.deals4);sex=a[0]==='-'?'':a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
 if(!$('sort').value)$('sort').value='off';if(!$('bank').value)$('bank').value='';filter()}).catch(()=>{$('sum').textContent='The deals did not load. Check your internet and open the page again.'});
 </script></body></html>

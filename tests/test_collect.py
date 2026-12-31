@@ -122,6 +122,14 @@ class Pages(unittest.TestCase):
         d = deals[0]
         self.assertEqual((d["off"], d["sizes"], d["sex"], d["type"], d["img"]), (50, ["M", "L"], "M", "Jackets and coats", "https://cdn.shopify.com/a.webp?v=1"))
 
+class Believable(unittest.TestCase):
+    def test_prices(self):
+        f = lambda title, type, cat, now, off=50: collect.believable({"title": title, "type": type, "cat": cat, "now": now, "off": off})
+        self.assertEqual([f("Handbag for Girls Tote Bag", "Bags", "Bags and accessories", 6), f("3 Piece Printed Loose Fabric", "Unstitched fabric", "Clothing", 5),
+                          f("Tote bag", "Bags", "Bags and accessories", 900, 94), f("Lens case", "Other beauty", "Beauty", 5)], [False] * 4)
+        self.assertEqual([f("Ankle Socks", "Socks", "Clothing", 99), f("Bag strap", "Bags", "Bags and accessories", 66), f("Slippers", "Sandals and slippers", "Shoes", 269),
+                          f("Handbag", "Bags", "Bags and accessories", 850)], [True] * 4)
+
 class Due(unittest.TestCase):
     def test_due(self):
         import datetime as dt, pathlib, sys
