@@ -66,6 +66,8 @@ class Web:
             except urllib.error.HTTPError as e:
                 if e.code in (403, 430):    # Shopify's way of saying "too fast"
                     self.refused += 1
+                    if (e.headers or {}).get("cf-mitigated") == "challenge":    # a bot check: never try to get around it
+                        raise Blocked("The store is checking for bots, so we did not read it")
                     if attempt == 0 and self.refused < 3:
                         with self.lock:
                             self.next = time.monotonic() + self.cooldown

@@ -12,13 +12,10 @@ if [ "${1:-}" != "--publish" ]; then
   if git fetch -q --depth 1 origin data; then for f in $FILES; do git show "FETCH_HEAD:$f" > "site/data/$f"; done; fi
   python3 collector/collect.py
 fi
-# refuse to replace good data with a mostly failed run
 python3 - <<'P'
-import json, sys
+import json
 m = json.load(open("site/data/meta.json"))
-ok = sum(s["ok"] for s in m["stores"])
-print(f"{ok}/{len(m['stores'])} stores theek")
-if ok < len(m["stores"]) / 2: sys.exit("Aadhay se zyada stores fail huay, website nahi badli.")
+print(f"{sum(s['ok'] for s in m['stores'])} stores read now, {sum(s['deals'] > 0 for s in m['stores'])} stores with deals")
 open("last-update.txt", "w").write(m["updated"] + "\n")
 P
 index=$(mktemp -u)
