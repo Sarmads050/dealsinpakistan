@@ -27,6 +27,8 @@ def audience(*sources, default=""):
 
 # (type, category, pattern): the first match wins, so specific types come first
 TYPES = [(t, c, re.compile(rf" ({p}) ")) for t, c, p in [
+    ("Trousers and shorts", "Clothing", r"dress pants?"),
+    ("Shirts and tops", "Clothing", r"dress shirts?"),
     ("Socks", "Clothing", r"socks?"),
     ("Unstitched fabric", "Clothing", r"un ?stitched\w*|loose fabric|fabrics?|bt unstitched|washnwear"),
     ("Shoe care", "Shoes", r"shoe (polish|care|shiner|cream|brush)|insoles?|laces"),
@@ -48,7 +50,7 @@ TYPES = [(t, c, re.compile(rf" ({p}) ")) for t, c, p in [
     ("Hair care", "Beauty", r"shampoos?|conditioners?|hair ?(care|oils?|serums?|masks?|colou?rs?|dye|spray|treatments?)|haircare"),
     ("Bath and body", "Beauty", r"body (wash|lotions?|scrubs?|butter|care)|bodycare|shower gels?|soaps?|hand ?wash|lotions?|deodorants?|hand creams?"),
     ("Perfumes", "Beauty", r"perfumes?|fragrances?|colognes?|attars?|eau de \w+|edt|edp|body (mists?|sprays?)|scents?"),
-    ("Makeup", "Beauty", r"make ?up|lip ?sticks?|lip ?gloss|lip (tints?|liners?|balms?|crayons?)|tinted lip|mascaras?|foundations?|concealers?|eye ?shadows?|eye ?liners?|blush\w*|nail (polish|paint|colou?r)s?|primers?|highlighters?|cosmetics|palettes?|compact powder|face powder|kajal|brow\w*"),
+    ("Makeup", "Beauty", r"make ?up|lip ?sticks?|lip ?gloss|lip (tints?|liners?|balms?|crayons?)|tinted lip|mascaras?|foundations?|concealers?|eye ?shadows?|eye ?liners?|blush\w*|nail (polish|paint|colou?r)s?|primers?|highlighters?|cosmetics|palettes?|compact powder|face powder|kajal|(eye ?)?brows?( pencils?| gel)?"),
     ("Skin care", "Beauty", r"skin ?care|face ?wash|serums?|moistur\w+|sun ?(screen|block)s?|toners?|cleansers?|face (masks?|creams?|scrubs?)|(night|day|cold|whitening|bb) creams?|facial\w*|aloe vera|ubtan"),
     ("Watches", "Bags and accessories", r"(smart ?)?watch(es)?"),
     ("Sunglasses", "Bags and accessories", r"sun ?glasses|eyewear|glasses"),
@@ -102,6 +104,9 @@ SIZES = {"extrasmall": "XS", "xsmall": "XS", "small": "S", "medium": "M", "large
 
 def size(text):
     s = str(text).strip()
+    eu = re.search(r"\bEU\s*(\d{2}(?:\.\d)?)$", s)       # "UK 8 - US 9 - EU 42"
+    if eu:
+        return eu[1]
     s = re.sub(r"^(eur?|uk|size)[\s\-:]*(?=\d)", lambda m: m[1].upper() + " " if m[1].lower() == "uk" else "", s, flags=re.I)
     s = re.sub(r"^(\d{2})/\d{1,2}$", r"\1", s)      # "40/7" is EU 40, UK 7
     key = re.sub(r"[\s\-_.]", "", s.lower())

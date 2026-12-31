@@ -85,6 +85,12 @@ class Partial(unittest.TestCase):
         self.assertEqual(read["new"], "2027-01-05T00:00+00:00")
 
 class Codes(unittest.TestCase):
+    def test_names(self):
+        k = collect.classify
+        self.assertEqual([k.product("", x, "Clothing")[1] for x in ["BROWN LEATHER JACKET", "Dress Pant Khaki", "Eyebrow pencil", "Maxi dress"]],
+                         ["Jackets and coats", "Trousers and shorts", "Makeup", "Dresses"])
+        self.assertEqual([k.size(x) for x in ["UK 8 - US 9 - EU 42", "Large", "40/7"]], ["42", "L", "40"])
+
     def test_codes(self):
         f = lambda s, h: collect.classify.code_audience(s, "https://x/products/" + h)
         self.assertEqual([f("Gul Ahmed", "loose-fit-tees-mn-ts-ss25-030"), f("Gul Ahmed", "sweater-wm-swt-ws26-059"), f("Gul Ahmed", "gift-box"),

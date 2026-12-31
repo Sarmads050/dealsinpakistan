@@ -91,7 +91,7 @@ const shops=['Daraz','Bagallery','Highfy'],worn=d=>(d.cat==='Clothing'||d.cat===
 // UK to EU for men's shoes, roughly
 const uk={6:40,7:41,8:42,9:43,10:44,11:45,12:46};
 const fits=d=>{if(!worn(d))return true;const T=$('mt').value,W=$('mw').value,S=$('ms').value;if(!T&&!W&&!S)return true;const z=d.sizes||[];
-if(d.cat==='Shoes')return !S||z.some(x=>{const v=parseFloat(x);return v===+S||((d.sex||'').includes('M')&&uk[Math.floor(v)]===+S)});
+if(d.cat==='Shoes')return !S||z.some(x=>{const v=parseFloat(x.replace(/^UK /,''));return v===+S||((d.sex||'').includes('M')&&uk[Math.floor(v)]===+S)});
 return z.some(x=>/^free/i.test(x)||(/^(X*S|M|L|X+L|\dXL)$/.test(x)?!T||x===T:/Jeans|Trousers/.test(d.type)&&/^\d{2}(\D|$)/.test(x)&&(!W||parseInt(x)===+W)))};
 // Best: brand stores with several sizes, then brands with one size, then marketplaces, then doubtful discounts
 const tier=d=>d.off>=85?3:shops.includes(d.store)?2:one(d)&&!$('mine').checked?1:0;
