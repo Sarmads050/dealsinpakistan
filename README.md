@@ -4,8 +4,8 @@
 - `python3 collector/collect.py`: sab stores se discounts jama karta hai (koi install nahi chahiye).
 - `python3 -m http.server -d site 8000`: website local dekhein.
 - `site/data/banks.json`: bank offers, haath se update hote hain.
-- `./update.sh`: data jama karta hai, `data` branch par rakhta hai aur website update karta hai. GitHub ke servers par nahi chalta: stores unhein HTTP 403 dete hain.
-- `.github/workflows/update.yml`: sirf website publish karta hai.
+- `./update.sh`: data jama karta hai, `data` branch par rakhta hai aur website update karta hai. Jo store mana kare (HTTP 403 ya bot check) use chhor deta hai; us ke purane deals 3 din tak rehte hain.
+- `.github/workflows/update.yml`: har 6 ghante `update.sh` chalata hai aur website publish karta hai.
 
 Hudood: jo store apni public product list band rakhta hai us ka data nahi aata; site par uska naam aur wajah dikhti hai. Daraz se har category ke pehle 5 safhe aate hain (`daraz_pages`), poora Daraz nahi.
 

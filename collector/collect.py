@@ -224,6 +224,9 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
     if cfg.get("daraz_categories"):
         jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(daraz_web or web, cfg["daraz_categories"], cfg.get("daraz_pages", 5))))
 
+    order = [j[0] for j in jobs]
+    jobs.sort(key=lambda j: old_meta.get(j[0], {}).get("checked", ""))  # longest unread store first
+
     def one(job):
         name, domain, fn = job
         try:
@@ -236,7 +239,7 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
             return {"name": name, "url": f"https://{domain}", "ok": False, "products": 0, "deals": len(kept), "partial": False, "checked": last, "error": reason(e)}, kept
 
     with ThreadPoolExecutor(6) as pool:
-        results = list(pool.map(one, jobs))
+        results = sorted(pool.map(one, jobs), key=lambda r: order.index(r[0]["name"]))
 
     done = {s["name"] for s, _ in results}
     if merge:       # --only: leave every other store as it was

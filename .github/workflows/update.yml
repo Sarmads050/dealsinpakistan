@@ -1,10 +1,11 @@
-name: Publish site
-# Stores refuse GitHub's servers (HTTP 403), so collecting happens in update.sh elsewhere.
-# This only publishes the site with the data from the `data` branch.
+name: Update and publish site
+# Every 6 hours: collect deals, save them on the `data` branch, publish the site.
+# A push to main only publishes. Stores that refuse us are skipped and shown as such.
 on:
   push: {branches: [main]}
   workflow_dispatch:
-permissions: {contents: read, pages: write, id-token: write}
+  schedule: [{cron: "23 1,7,13,19 * * *"}]   # 12:23 and 6:23, am and pm, in Pakistan
+permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   publish:
@@ -13,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -W ignore tests/test_collect.py
+      - if: github.event_name != 'push'
+        run: ./update.sh
+        timeout-minutes: 60
       - uses: actions/checkout@v4
         with: {ref: data, path: data-branch}
       - run: cp data-branch/{deals,top,meta}.json site/data/
