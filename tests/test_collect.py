@@ -130,6 +130,20 @@ class Believable(unittest.TestCase):
         self.assertEqual([f("Ankle Socks", "Socks", "Clothing", 99), f("Bag strap", "Bags", "Bags and accessories", 66), f("Slippers", "Sandals and slippers", "Shoes", 269),
                           f("Handbag", "Bags", "Bags and accessories", 850)], [True] * 4)
 
+class Pack(unittest.TestCase):
+    def test_pack(self):
+        import pathlib, sys
+        sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+        from pack import pack, SIZE
+        deals = [{"title": f"T{i}", "now": 100, "was": 200 + i, "off": i % 80, "store": "S", "cat": "Shoes", "type": "Boots", "since": "x",
+                  "url": f"u{i}", **({"sizes": ["40", "41"]} if i % 2 else {})} for i in range(SIZE + 30)]
+        index, chunks = pack(deals)
+        self.assertEqual(([len(c) for c in chunks], index["n"], index["plain"]["off"][0]), ([SIZE, 30], SIZE + 30, 79))
+        for i in range(index["n"]):       # each row still has its own link and sizes
+            d = deals[int(index["plain"]["title"][i][1:])]
+            names, rows = index["coded"]["sizes"]
+            self.assertEqual((chunks[i // SIZE][i % SIZE][0], names[rows[i]]), (d["url"], d.get("sizes")))
+
 class Due(unittest.TestCase):
     def test_due(self):
         import datetime as dt, pathlib, sys

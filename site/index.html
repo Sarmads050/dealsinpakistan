@@ -91,10 +91,10 @@ option:disabled{color:var(--mute)}
 <section class="band" id="stores"><h2>Stores we checked</h2><div id="sl"></div></section>
 <script type="module">
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rs=n=>'Rs '+Number(n).toLocaleString('en-PK'),link=u=>/^https:\/\//.test(u)?esc(u):'#';
-const get=async f=>{const r=await fetch('data/'+f);if(!r.ok)throw Error(f);return r.json()};
+const get=async(f,o)=>{const r=await fetch('data/'+f,o);if(!r.ok)throw Error(f);return r.json()};
 const when=s=>s?new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}):'never';
 const lists=['cat','type','store','brand','size','col'],ids=['q',...lists,'off','lo','hi','save','rate','bank','sort'],ticks=['fresh','drop','best','mine'],my=['mt','mw','ms'];
-const none=[''],vals={cat:d=>[d.cat],type:d=>[d.type],store:d=>[d.store],brand:d=>d.brand?[d.brand]:none,size:d=>d.sizes||none,col:d=>d.colours||none};
+const none=[''],field={cat:'cat',type:'type',store:'store',brand:'brand',size:'sizes',col:'colours'},many=x=>Array.isArray(x)?x:[x||''];
 let all=[],shown=[],n=48,sex='',newest='',ready=false;
 const cut=d=>d.was-d.now,by={off:(a,b)=>b.off-a.off||cut(b)-cut(a),save:(a,b)=>cut(b)-cut(a),low:(a,b)=>a.now-b.now,high:(a,b)=>b.now-a.now,new:(a,b)=>b.since.localeCompare(a.since)||b.off-a.off,rate:(a,b)=>(b.rate||0)-(a.rate||0)||b.off-a.off};
 const shops=['Daraz','Bagallery','Highfy'],worn=d=>(d.cat==='Clothing'||d.cat==='Shoes')&&d.type!=='Unstitched fabric',one=d=>worn(d)&&d.sizes?.length===1&&!/free/i.test(d.sizes[0]);
@@ -107,7 +107,7 @@ return z.some(x=>/^free/i.test(x)||(/^(X*S|M|L|X+L|\dXL)$/.test(x)?!T||x===T:/Je
 const tier=d=>shops.includes(d.store)?2:one(d)&&!$('mine').checked?1:0;
 by.best=(a,b)=>tier(a)-tier(b)||b.off-a.off||cut(b)-cut(a);
 const who={M:'Men',F:'Women',K:'Kids',MF:'Men and women'};
-const pic=u=>link(u)+(/cdn\.shopify\.com/.test(u)?(u.includes('?')?'&amp;':'?')+'width=400':'');
+const pic=u=>link(u)+(/cdn\.shopify\.com/.test(u)?(u.includes('?')?'&amp;':'?')+'width=400':/static-01\.daraz\.pk\/p\/\w+\.(jpg|png)$/.test(u)?'_400x400q80.jpg':'');
 let read={};
 // Bank card offers by store. Ended ones are hidden, using the date in Pakistan.
 let offers={};const today=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10),good=o=>!o.end||o.end>=today();
@@ -116,21 +116,32 @@ const less=(d,o)=>Math.min(d.now*o.off/100,o.cap||Infinity);
 const deal=(d,b)=>(offers[d.store]||[]).filter(o=>!b||b==='*'||o.bank===b).sort((x,y)=>less(d,y)-less(d,x))[0];
 const terms=o=>[o.cap?`Save up to ${rs(o.cap)}`:'Limit not listed',o.days&&`${o.days} only`,o.city,o.end?`ends ${day(o.end)}`:'end date not listed'].filter(Boolean).join(', ');
 const cardOffer=d=>{const o=deal(d,$('bank').value);return o?`<div class="k"><strong>Could be ${rs(Math.round(d.now-less(d,o)))} with ${esc(o.bank)}</strong><details><summary>See card and rules</summary>${+o.off}% off. Card: ${esc(o.card)}. ${esc(terms(o))}. Ask first if it works on sale items.</details></div>`:''};
-const card=d=>`<article class="d"><a href="${link(d.url)}" target="_blank" rel="noopener"><div class="p">${esc(d.store)}${d.img?`<img loading="lazy" alt="" src="${pic(d.img)}">`:''}<span class="off">${+d.off}% off</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">${esc([d.store,d.brand,who[d.sex]].filter(Boolean).join(', '))}</div></a>${cardOffer(d)}${d.sizes?`<div class="s">Sizes: ${esc(d.sizes.join(', '))}</div>`:''}${one(d)?`<div class="w">Only size ${esc(d.sizes[0])} left</div>`:''}${d.rate?`<div class="s">Rated ${+(+d.rate).toFixed(1)} out of 5</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Price dropped by ${rs(d.dropped)}</div>`:d.lowest?'<div class="w">Lowest price we have seen</div>':''}${d.at||read[d.store]?`<div class="s">Price checked ${when(d.at||read[d.store])}</div>`:''}</article>`;
-const draw=()=>{$('list').innerHTML=shown.slice(0,n).map(card).join('');$('more').hidden=shown.length<=n};
+const card=d=>`<article class="d"><a ${d.url?`href="${link(d.url)}"`:''} target="_blank" rel="noopener"><div class="p">${esc(d.store)}${d.img?`<img loading="lazy" alt="" src="${pic(d.img)}">`:''}<span class="off">${+d.off}% off</span></div><div class="t">${esc(d.title)}</div><div><b>${rs(d.now)}</b> <s>${rs(d.was)}</s></div><div class="s">${esc([d.store,d.brand,who[d.sex]].filter(Boolean).join(', '))}</div></a>${cardOffer(d)}${d.sizes?`<div class="s">Sizes: ${esc(d.sizes.join(', '))}</div>`:''}${one(d)?`<div class="w">Only size ${esc(d.sizes[0])} left</div>`:''}${d.rate?`<div class="s">Rated ${+(+d.rate).toFixed(1)} out of 5</div>`:''}${d.info?`<div class="s">${esc(d.info)}</div>`:''}${d.dropped?`<div class="w">Price dropped by ${rs(d.dropped)}</div>`:d.lowest?'<div class="w">Lowest price we have seen</div>':''}${d.at||read[d.store]?`<div class="s">Price checked ${when(d.at||read[d.store])}</div>`:''}</article>`;
+// Links and pictures come in parts of 250 deals, only for cards that are shown (see pack.py).
+let pack=null,parts={},drawn=0;
+const part=i=>parts[i]||=get(`x/${pack.v}/${i}.json`).then(x=>x.forEach((e,j)=>{const d=pack.rows[i*pack.size+j];[d.url,d.img,d.info,d.at]=e}));
+const draw=(from=0)=>{const me=++drawn,x=shown.slice(from,n);const put=()=>{if(me!==drawn)return;if(from){while($('list').children.length>from)$('list').lastChild.remove()}
+if(from)$('list').insertAdjacentHTML('beforeend',x.map(card).join(''));else $('list').innerHTML=x.map(card).join('');$('more').hidden=shown.length<=n};
+const need=[...new Set(x.filter(d=>!d.url).map(d=>Math.floor(d.i/pack.size)))];if(!need.length)return put();
+const slow=setTimeout(put,300),from_=pack;Promise.all(need.map(part)).then(()=>{clearTimeout(slow);put()}).catch(()=>{clearTimeout(slow);if(me!==drawn||pack!==from_)return;parts={};
+// the site was updated while this page was open: read the new list once
+if(!pack.again)load(true).catch(()=>{});else put()})};
 const order=(a,b)=>{const z=['XXS','XS','S','M','L','XL','XXL','3XL','4XL'],i=z.indexOf(a),j=z.indexOf(b);return (i<0)-(j<0)||i-j||a.localeCompare(b,'en',{numeric:true})};
 const fill=(k,c)=>{const e=$(k),v=e.value;let o=[...c].filter(([x])=>x!=='');if(k==='size'||k==='brand')o=o.sort((a,b)=>b[1]-a[1]).slice(0,k==='size'?90:300);
 o.sort((a,b)=>order(a[0],b[0]));if(v&&!o.some(([x])=>x===v))o.unshift([v,c.get(v)||0]);
 e.replaceChildren(e.options[0],...o.map(([x,m])=>new Option(`${x} (${m.toLocaleString()})`,x)));e.value=v};
-const filter=(keep)=>{const v=Object.fromEntries(ids.map(i=>[i,$(i).value])),t=Object.fromEntries(ticks.map(i=>[i,$(i).checked]));
-const w=v.q.toLowerCase().split(/\s+/).filter(Boolean),hi=+v.hi||Infinity,cnt=Object.fromEntries(lists.map(k=>[k,new Map])),sc={'':0,M:0,F:0,K:0,'-':0};shown=[];
-for(const d of all){if(d.off<+v.off||d.now<+v.lo||d.now>hi||cut(d)<+v.save||(d.rate||0)<+v.rate||(v.bank&&!deal(d,v.bank))||(t.fresh&&d.since!==newest)||(t.drop&&!d.dropped)||(t.best&&!d.lowest)||(t.mine&&!fits(d))||!w.every(k=>d.k.includes(k)))continue;
+const found=(d,w)=>{d.k||=`${d.title} ${d.store} ${d.cat} ${d.type} ${d.brand||''}`.toLowerCase();return w.every(k=>d.k.includes(k))};
+const filter=()=>{const v=Object.fromEntries(ids.map(i=>[i,$(i).value])),t=Object.fromEntries(ticks.map(i=>[i,$(i).checked]));
+const w=v.q.toLowerCase().split(/\s+/).filter(Boolean),hi=+v.hi||Infinity,raw=Object.fromEntries(lists.map(k=>[k,new Map])),F=lists.map(k=>[k,field[k],v[k],raw[k]]),sc={'':0,M:0,F:0,K:0,'-':0};shown=[];
+for(const d of all){if(d.off<+v.off||d.now<+v.lo||d.now>hi||cut(d)<+v.save||(d.rate||0)<+v.rate||(v.bank&&!deal(d,v.bank))||(t.fresh&&d.since!==newest)||(t.drop&&!d.dropped)||(t.best&&!d.lowest)||(t.mine&&!fits(d))||(w.length&&!found(d,w)))continue;
 const s=d.sex||'-',sm=!sex||s.includes(sex);let miss=sm?0:1,bad=sm?'':'sex';
-for(const k of lists)if(v[k]&&!vals[k](d).includes(v[k])){miss++;bad=k;if(miss>1)break}
+for(const [k,f,x] of F)if(x&&!many(d[f]).includes(x)){miss++;bad=k;if(miss>1)break}
 if(miss>1)continue;if(!miss)shown.push(d);
 if(!miss||bad==='sex'){sc['']++;for(const x of s)sc[x]++}
-for(const k of lists)if(!miss||bad===k)for(const x of vals[k](d))cnt[k].set(x,(cnt[k].get(x)||0)+1)}
-shown.sort(by[v.sort]);n=48;draw();lists.forEach(k=>fill(k,cnt[k]));
+for(const [k,f,,m] of F)if(!miss||bad===k)m.set(d[f],(m.get(d[f])||0)+1)}
+// repeated values are shared, so we count each once per deal and split lists of sizes and colours here
+const cnt={};for(const k of lists){const m=cnt[k]=new Map;for(const [a,c] of raw[k])for(const x of many(a))m.set(x,(m.get(x)||0)+c)}
+if(!ready||v.sort!=='off')shown.sort(by[v.sort]);n=48;draw();lists.forEach(k=>fill(k,cnt[k]));
 for(const b of $('sex').children){b.setAttribute('aria-pressed',b.dataset.v===sex);let m=b.querySelector('small');if(!m)b.append(m=document.createElement('small'));m.textContent=ready?sc[b.dataset.v].toLocaleString():''}
 const press=(b,x)=>b.setAttribute('aria-pressed',!!x);quick();
 $('cats').innerHTML=[['','Everything'],...[...$('cat').options].slice(1).filter(o=>o.value!=='Other').map(o=>[o.value,o.value]).sort((a,b)=>top3(a)-top3(b)),['Other','Other']].map(([k,x])=>`<button class="pill" data-c="${esc(k)}" aria-pressed="${v.cat===k}">${esc(x)}</button>`).join('');
@@ -174,7 +185,7 @@ for(const i of ['lo','hi','off'])$(i).addEventListener('input',()=>{if(seenLive)
 $('chips').onclick=e=>{const i=e.target.dataset.i;if(!i)return;i==='all'?['sex',...ids.filter(x=>x!=='sort'),...ticks].forEach(clear):clear(i);if(!$('q').value){turn++;$('live').hidden=true}filter()};
 let wait;for(const i of [...ids,...ticks])$(i).addEventListener('input',()=>{clearTimeout(wait);if(i==='cat')$('type').value='';wait=setTimeout(filter,$(i).tagName==='INPUT'&&!ticks.includes(i)?250:0)});
 // a picture that fails to load is removed, and the store name behind it shows
-addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);$('more').onclick=()=>{n+=48;draw()};
+addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);$('more').onclick=()=>{const a=n;n+=48;draw(a)};
 const calc=()=>{const p=+$('cp').value||0,cap=+$('cc').value||Infinity,s=Math.min(p*Math.min(100,+$('co').value||0)/100,cap);$('calc').innerHTML=`<span class="big">${rs(Math.round(p-s))}</span><br>Your bank saves you ${rs(Math.round(s))}`};['cp','co','cc'].forEach(i=>$(i).oninput=calc);calc();
 const banks=get('banks.json').then(b=>{const top=Math.max(...b.overall.map(x=>x.offers));$('bd').textContent=new Date(b.checked+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 $('overall').innerHTML=b.overall.map(x=>`<div class="r"><div><a href="${link(x.src)}">${esc(x.bank)}</a><strong>${(+x.offers).toLocaleString()} offers</strong></div><i style="width:${x.offers/top*100}%"></i><span class="s">${[x.avg&&`${+x.avg}% off on average`,x.max&&`up to ${+x.max}% off`,esc(x.note)].filter(Boolean).join(', ')}</span></div>`).join('');
@@ -183,12 +194,16 @@ const c=b.cards.filter(good),g={};for(const o of c){if(o.store)(offers[o.store]|
 $('bank').append(...[...new Set(c.filter(o=>o.store).map(o=>o.bank))].sort().map(x=>new Option(x,x)));
 $('brands').innerHTML=Object.entries(g).map(([k,v])=>[k,v.sort((x,y)=>y.off-x.off||(y.cap||0)-(x.cap||0))]).sort((x,y)=>y[1][0].off-x[1][0].off).map(([k,v])=>`<div><h3><a href="${link(v[0].src)}">${esc(k)}</a></h3>${v.map(o=>`<div class="o"><span>${esc(o.bank)}<br><span class="s">Card: ${esc(o.card)}. ${esc(terms(o))}</span></span><strong>${+o.off}% off</strong></div>`).join('')}${v[0].store?`<button data-s="${esc(v[0].store)}">See men's deals</button>`:'<p class="s">Not in our saved deals yet.</p>'}</div>`).join('')||'<p>No offer is running right now.</p>'}).catch(()=>{$('overall').textContent='Bank offers did not load.'});
 $('brands').onclick=e=>{const s=e.target.dataset.s;if(!s)return;men();const e2=$('store');if(![...e2.options].some(o=>o.value===s))e2.add(new Option(s,s));e2.value=s;filter()};
-const use=d=>{all=d;for(const x of all)x.k=`${x.title} ${x.store} ${x.cat} ${x.type} ${x.brand||''}`.toLowerCase()};
-Promise.all([get('top.json'),banks]).then(([d])=>{if(!ready){use(d);filter()}}).catch(()=>{});
-Promise.all([get('meta.json'),get('deals.json'),banks]).then(([m,d])=>{ready=true;use(d);read=Object.fromEntries(m.stores.map(s=>[s.name,s.checked]));newest=d.reduce((a,x)=>x.since>a?x.since:a,'');
+const unpack=p=>{const rows=Array(p.n),{title,now,was,off}=p.plain,c=k=>{const [a,i]=p.coded[k],w=a.map(x=>x??undefined);return j=>w[i[j]]};
+const [store,cat,type,brand,sex,sizes,colours,since,rate,dropped,lowest]=['store','cat','type','brand','sex','sizes','colours','since','rate','dropped','lowest'].map(c);
+for(let i=0;i<p.n;i++)rows[i]={i,title:title[i],now:now[i],was:was[i],off:off[i],store:store(i),cat:cat(i),type:type(i),brand:brand(i),sex:sex(i),sizes:sizes(i),colours:colours(i),since:since(i),rate:rate(i),dropped:dropped(i),lowest:lowest(i),url:'',img:'',info:'',at:'',k:''};
+return rows};
+Promise.all([get('top.json'),banks]).then(([d])=>{if(!ready){all=d;filter()}}).catch(()=>{});
+const load=async again=>{const o={cache:'no-cache'},[m,p]=await Promise.all([get('meta.json',o),get('list.json',o),banks]),d=unpack(p),first=!ready;pack={v:p.v,size:p.size,rows:d,again};parts={};ready=true;all=d;read=Object.fromEntries(m.stores.map(s=>[s.name,s.checked]));newest=d.reduce((a,x)=>x.since>a?x.since:a,'');
 const ok=m.stores.filter(s=>s.deals),new_=ok.map(s=>s.checked).sort().at(-1),old=ok.map(s=>s.oldest||s.checked).sort()[0];$('sum').textContent=`${d.length.toLocaleString()} deals from ${ok.length} stores. Prices checked ${old===new_?when(new_):`between ${when(old)} and ${when(new_)}`}.`;
 $('sl').innerHTML=[...m.stores].sort((a,b)=>!a.deals-!b.deals).map(s=>`<p><a href="${link(s.url)}">${esc(s.name)}</a>: ${s.ok?`${(+s.products).toLocaleString()} products checked, ${(+s.deals).toLocaleString()} on sale${s.partial?' (part of the store only)':''}`:s.deals?`showing ${(+s.deals).toLocaleString()} deals from ${when(s.checked)}. Latest check: ${esc(s.error)}`:`we cannot read this one, so open their website yourself. ${esc(s.error)}`}</p>`).join('');
 const used=sex||ticks.some(i=>$(i).checked)||ids.some(i=>$(i).value!==(i==='sort'?'off':''));
-if(!used)try{const a=JSON.parse(localStorage.deals4);sex=a[0]==='-'?'':a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
-if(!$('sort').value)$('sort').value='off';if(!$('bank').value)$('bank').value='';filter()}).catch(()=>{$('sum').textContent='The deals did not load. Check your internet and open the page again.'});
+if(first&&!used)try{const a=JSON.parse(localStorage.deals4);sex=a[0]==='-'?'':a[0];ids.forEach((i,j)=>{const e=$(i);if(lists.includes(i)&&a[j+1])e.add(new Option(a[j+1],a[j+1]));e.value=a[j+1]});ticks.forEach((i,j)=>$(i).checked=a[ids.length+1+j])}catch{}
+if(!$('sort').value)$('sort').value='off';if(!$('bank').value)$('bank').value='';filter()};
+load().catch(()=>{$('sum').textContent='The deals did not load. Check your internet and open the page again.'});
 </script></body></html>

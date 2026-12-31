@@ -33,7 +33,7 @@ jobs:
         timeout-minutes: 60
       - uses: actions/checkout@v4
         with: {ref: data, path: data-branch}
-      - run: cp data-branch/{deals,top,meta}.json site/data/
+      - run: cp data-branch/{deals,top,meta}.json site/data/ && python3 pack.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
