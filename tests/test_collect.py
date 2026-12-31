@@ -54,6 +54,23 @@ class T(unittest.TestCase):
         srv.shutdown()
 
 class Slow(unittest.TestCase):
+    def test_never_read_stores_go_last(self):
+        asked = []
+        real, collect.shopify = collect.shopify, lambda web, name, *a: (asked.append(name), ([], 1, False))[1]
+        try:
+            with tempfile.TemporaryDirectory() as t:
+                t = Path(t)
+                (t / "meta.json").write_text(json.dumps({"stores": [{"name": "New", "checked": ""}, {"name": "B", "checked": "2026-12-31T11:00+00:00"}, {"name": "A", "checked": "2026-12-30T11:00+00:00"}]}))
+                pool, collect.ThreadPoolExecutor = collect.ThreadPoolExecutor, lambda n: pool(1)
+                try:
+                    _, stores = collect.run({"shopify": [["New", "n", "Shoes"], ["B", "b", "Shoes"], ["A", "a", "Shoes"]], "unread": [["Closed", "c.pk", "No list."]]}, t, None)
+                finally:
+                    collect.ThreadPoolExecutor = pool
+        finally:
+            collect.shopify = real
+        self.assertEqual(asked, ["A", "B", "New"])
+        self.assertEqual((stores[-1]["name"], stores[-1]["error"]), ("Closed", "No list."))
+
     def test_stops_when_refused(self):
         calls = []
         def refuse(*a, **k):

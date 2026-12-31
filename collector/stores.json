@@ -1,8 +1,8 @@
 {
  "shopify": [
   ["Limelight","www.limelight.pk","Clothing","F"],["Outfitters","outfitters.com.pk","Clothing"],["Nishat Linen","nishatlinen.com","Clothing","F"],
-  ["Sapphire","pk.sapphireonline.pk","Clothing"],["Khaadi","www.khaadi.com","Clothing"],["Gul Ahmed","www.gulahmedshop.com","Clothing"],
-  ["BeechTree","beechtree.pk","Clothing","F"],["Ethnc","ethnc.com","Clothing","F"],["Asim Jofa","asimjofa.com","Clothing","F"],
+  ["Gul Ahmed","www.gulahmedshop.com","Clothing"],
+  ["BeechTree","beechtree.pk","Clothing","F"],["Asim Jofa","asimjofa.com","Clothing","F"],
   ["Alkaram Studio","www.alkaramstudio.com","Clothing"],["Sana Safinaz","sanasafinaz.com","Clothing","F"],["Generation","generation.com.pk","Clothing","F"],
   ["J. Junaid Jamshed","www.junaidjamshed.com","Clothing"],["Maria B","www.mariab.pk","Clothing","F"],["Bonanza Satrangi","bonanzasatrangi.com","Clothing"],
   ["Cross Stitch","crossstitch.pk","Clothing","F"],["Edenrobe","edenrobe.com","Clothing"],["Breakout","breakout.com.pk","Clothing"],
@@ -17,5 +17,10 @@
  ],
  "pages": [["Cougar","cougar.com.pk","Clothing"]],
  "daraz_pages": 5,
+ "unread": [
+  ["Khaadi","pk.khaadi.com","It sends computers outside Pakistan to its foreign website."],
+  ["Sapphire","pk.sapphireonline.pk","It does not share its product list."],
+  ["Ethnc","ethnc.com","Its product list is empty."]
+ ],
  "daraz_categories": ["smartphones", "tablets", "laptops", "monitors", "headphones-headsets", "wireless-earbuds", "audio", "speakers", "smart-watches", "gaming-consoles", "networking", "televisions", "refrigerators", "washing-machines", "air-conditioners", "microwaves", "fans", "heaters", "small-kitchen-appliances", "vacuum-cleaners", "generators", "cookware", "bakeware", "furniture", "lighting", "bath", "mens-clothing", "womens-clothing", "jackets-coats", "jeans", "mens-shoes", "womens-shoes", "mens-watches", "womens-watches", "mens-bags", "womens-bags", "luggage", "sunglasses", "jewellery", "hair-care", "fragrances", "personal-care", "toys-games", "baby-personal-care", "diapers", "beverages", "breakfast", "exercise-fitness", "stationery-craft", "motorcycle", "automotive"]
 }

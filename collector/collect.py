@@ -56,7 +56,7 @@ class Web:
         req = urllib.request.Request(url, headers={"User-Agent": f"Mozilla/5.0 (compatible; {AGENT})", "Accept": "application/json,text/plain,*/*"})
         for attempt in range(3):
             if self.refused >= 3:       # several refusals in a row: we are not welcome now, stop asking
-                raise Blocked("The stores asked us to slow down; trying again next time")
+                raise Blocked("Not asked this time, because other stores had just refused us. Trying again later")
             self.turn()
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
@@ -315,7 +315,9 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
                      old=[d for d in old_deals if d["store"] == "Daraz"], read=read, now=now)))
 
     order = [j[0] for j in jobs]
-    jobs.sort(key=lambda j: old_meta.get(j[0], {}).get("checked", ""))  # longest unread store first
+    # Longest unread store first. Stores we could never read go last: three refusals in a row end the round,
+    # and theirs must not cost us the stores that do answer.
+    jobs.sort(key=lambda j: (not old_meta.get(j[0], {}).get("checked"), old_meta.get(j[0], {}).get("checked", "")))
 
     def one(job):
         name, domain, fn = job
@@ -331,6 +333,8 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
     with ThreadPoolExecutor(6) as pool:
         results = sorted(pool.map(one, jobs), key=lambda r: order.index(r[0]["name"]))
 
+    results += [({"name": n, "url": f"https://{d}", "ok": False, "products": 0, "deals": 0, "partial": False, "checked": "", "error": why}, [])
+                for n, d, why in cfg.get("unread", [])]     # known to be unreadable: listed with a link, never asked
     done = {s["name"] for s, _ in results}
     if merge:       # --only: leave every other store as it was
         results += [(s, [d for d in old_deals if d["store"] == n]) for n, s in old_meta.items() if n not in done]
@@ -380,6 +384,7 @@ if __name__ == "__main__":
         want = {x.strip().lower() for x in a.only.split(",")}
         cfg["shopify"] = [s for s in cfg["shopify"] if s[0].lower() in want]
         cfg["pages"] = [s for s in cfg.get("pages", []) if s[0].lower() in want]
+        cfg["unread"] = []
         if "daraz" not in want:
             cfg["daraz_categories"] = []
     run(cfg, a.data, Web(), merge=bool(a.only), daraz_web=Web(pause=0.5))
