@@ -65,6 +65,25 @@ class Slow(unittest.TestCase):
                 with self.assertRaises((collect.Blocked, collect.urllib.error.HTTPError)): web.raw("https://x/")
         self.assertEqual(len(calls), 3)
 
+class Partial(unittest.TestCase):
+    def test_daraz_stops_and_keeps_old(self):
+        now = collect.dt.datetime(2027, 1, 5, tzinfo=collect.dt.timezone.utc)
+        calls = []
+        class W:
+            scheme = "https"
+            def allowed(self, url): return True
+            def json(self, url):
+                calls.append(url)
+                if "/new/" in url:
+                    return {"mods": {"listItems": [{"itemId": "1", "name": "Mug", "price": "50", "originalPrice": "100", "itemUrl": "//x/1"}]}}
+                raise ValueError("captcha")
+        old = [{"id": f"Daraz:{i}", "src": s, "at": a} for i, s, a in [("2", "a", "2027-01-04T00:00+00:00"), ("3", "a", "2027-01-01T00:00+00:00"), ("4", "new", "2027-01-04T00:00+00:00")]]
+        read = {"a": "2027-01-04", "b": "2027-01-04", "c": "2027-01-04", "d": "2027-01-04"}
+        deals, _, _ = collect.daraz(W(), ["a", "b", "c", "d", "new"], old=old, read=read, now=now)
+        self.assertEqual(sorted(d["id"] for d in deals), ["Daraz:1", "Daraz:2"])
+        self.assertIn("/new/", calls[0] + calls[1] + calls[2] + calls[3])
+        self.assertEqual(read["new"], "2027-01-05T00:00+00:00")
+
 class C(unittest.TestCase):
     def test_audience(self):
         a = collect.classify.audience

@@ -155,18 +155,30 @@ DARAZ_KINDS = [
 ]
 
 
-def daraz(web, categories, pages=5, domain="www.daraz.pk"):
-    """Read category pages. Daraz's robots.txt forbids /catalog/ (search), so search is never used."""
+def daraz(web, categories, pages=5, domain="www.daraz.pk", old=(), read=None, now=None):
+    """Read category pages. Daraz's robots.txt forbids /catalog/ (search), so search is never used.
+
+    Daraz may stop answering part way. So the categories read longest ago go first, we stop when it
+    refuses, and deals from categories not read this time stay for KEEP_DAYS with their own date.
+    `read` maps category -> when it was last read, and is updated here."""
+    read = {} if read is None else read
+    now = now or dt.datetime.now(dt.timezone.utc)
+    stamp = now.isoformat(timespec="minutes")
+    categories = sorted(categories, key=lambda c: read.get(c, ""))
+    refused = []
     def one(slug):
         found, seen = [], set()
         kind = next((k for k, pat in DARAZ_KINDS if re.search(pat, slug)), "Other")
         for page in range(1, pages + 1):
+            if len(refused) >= 3:
+                return found, seen, Blocked("Daraz stopped answering")
             try:
                 for _ in range(2):   # Daraz sometimes answers page 2 with page 1 again; ask once more
                     items = web.json(f"{web.scheme}://{domain}/{slug}/?ajax=true&page={page}").get("mods", {}).get("listItems") or []
                     if not items or any(p.get("itemId") not in seen for p in items):
                         break
             except (OSError, ValueError) as e:   # one category failing must not lose the others
+                refused.append(e)
                 return found, seen, e
             seen |= {p.get("itemId") for p in items}
             for p in items:
@@ -179,6 +191,8 @@ def daraz(web, categories, pages=5, domain="www.daraz.pk"):
                          sex=classify.audience(title, slug, baby), colours=[] if kind == "Beauty" else classify.colours(title),
                          brand="" if p.get("brandName", "No Brand") in ("No Brand", "") else p["brandName"], rate=round(rating, 1),
                          info=", ".join(x for x in (f"{p['review']} reviews" if p.get("review") else "", p.get("sellerName", "")) if x))
+                if d:
+                    d["src"], d["at"] = slug, stamp
                 if d and p.get("inStock", True) and url.startswith("https://"):
                     found.append(d)
             if len(items) < 40:
@@ -193,8 +207,13 @@ def daraz(web, categories, pages=5, domain="www.daraz.pk"):
     seen = len(set().union(*(s for _, s, _ in parts)))
     if not seen:
         raise errors[0] if errors else ValueError("no products found")
-    print(f"Daraz: {len(categories) - len(errors)}/{len(categories)} categories OK")
-    return list({d["id"]: d for ds, *_ in parts for d in ds}.values()), seen, True
+    done = {c for c, (*_, e) in zip(categories, parts) if not e}
+    read.update({c: stamp for c in done})
+    print(f"Daraz: {len(done)}/{len(categories)} categories OK {refused[0]!r}"[:200] if refused else f"Daraz: {len(done)}/{len(categories)} categories OK")
+    limit = (now - dt.timedelta(days=KEEP_DAYS)).isoformat(timespec="minutes")
+    deals = {d["id"]: d for d in old if d.get("src") not in done and d.get("at", "") >= limit}
+    deals.update({d["id"]: d for ds, *_ in parts for d in ds})
+    return list(deals.values()), seen, True
 
 
 def load(path, default):
@@ -220,9 +239,11 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
     old_meta = {s["name"]: s for s in load(data / "meta.json", {}).get("stores", [])}
     history = load(data / "history.json", {})
 
+    read = dict(old_meta.get("Daraz", {}).get("read", {}))
     jobs = [(s[0], s[1], lambda s=s: shopify(web, *s)) for s in cfg["shopify"]]
     if cfg.get("daraz_categories"):
-        jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(daraz_web or web, cfg["daraz_categories"], cfg.get("daraz_pages", 5))))
+        jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(daraz_web or web, cfg["daraz_categories"], cfg.get("daraz_pages", 5),
+                     old=[d for d in old_deals if d["store"] == "Daraz"], read=read, now=now)))
 
     order = [j[0] for j in jobs]
     jobs.sort(key=lambda j: old_meta.get(j[0], {}).get("checked", ""))  # longest unread store first
@@ -254,6 +275,10 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
         current[d["id"]] = [first, min(low, d["now"]), d["now"]]
     deals.sort(key=lambda d: (-d["off"], -(d["was"] - d["now"]), d["id"]))
     stores = [s for s, _ in results]
+    for s in stores:
+        if s["name"] == "Daraz":
+            s["read"] = read
+            s["oldest"] = min((d["at"] for d in deals if d.get("at")), default=s["checked"])
     if not any(s["ok"] for s in stores if s["name"] in done):
         for s in stores:
             print(f"{s['name']:20} FAIL {s['error']}")
