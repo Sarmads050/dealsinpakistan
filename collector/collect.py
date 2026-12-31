@@ -7,21 +7,16 @@ Daraz category pages answer with JSON. robots.txt is honoured for every request.
 import argparse, datetime as dt, json, re, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
+
+import classify
 
 HERE = Path(__file__).resolve().parent
 AGENT = "SastaBot/1.0"
 KEEP_DAYS = 3        # if a store fails, keep its last good deals this long
 MISTAKE = 95         # "Rs 99,999,999, now Rs 200" is a placeholder price, not a sale
 MAX_PAGES = 100      # Shopify refuses anything past page*limit = 25,000
-KINDS = [
-    ("Jootay", r"shoe|sneaker|sandal|heel|slipper|footwear|loafer|khussa|pump|chappal|boot"),
-    ("Beauty", r"makeup|lipstick|serum|cream|perfume|fragrance|skin|shampoo|cosmetic|lotion|beauty"),
-    ("Electronics", r"phone|laptop|earbud|headphone|charger|power bank|smart ?watch|\btv\b|led tv|camera|speaker"),
-    ("Bags aur accessories", r"\bbag|handbag|wallet|clutch|jewel|earring|necklace|belt|watch|sunglass"),
-    ("Ghar", r"bed ?sheet|bedding|towel|cushion|curtain|kitchen|cookware|furniture|home|duvet|comforter"),
-    ("Kapray", r"shirt|suit|kurta|trouser|jean|dress|jacket|sweater|hoodie|coat|shawl|lawn|khaddar|unstitched|stitched|polo|cloth"),
-]
+MULTI_BRAND = {"Bagallery", "Highfy"}     # stores whose `vendor` field is a real brand
 
 
 class Blocked(Exception):
@@ -76,7 +71,7 @@ class Web:
 
     def json(self, url):
         if not self.allowed(url):
-            raise Blocked("robots.txt ijazat nahi deta")
+            raise Blocked("The store does not allow bots here")
         body = self.raw(url)
         time.sleep(self.pause)
         return json.loads(body)
@@ -89,26 +84,18 @@ def number(v):
         return 0.0
 
 
-def kind(text, default):
-    for name, pattern in KINDS:
-        if re.search(pattern, text, re.I):
-            return name
-    return default
-
-
-def deal(store, pid, title, typ, now, was, url, img="", sizes=(), extra=""):
-    if not (0 < now < was):
+def deal(store, pid, title, now, was, url, **more):
+    if not 0 < now < was:
         return None
     off = int((1 - now / was) * 100)
     if not 1 <= off < MISTAKE:
         return None
     if re.search(r"loose fabric", title, re.I):
-        extra = "Khula kapra: qeemat choti unit ki ho sakti hai"
-    return {"id": f"{store}:{pid}", "store": store, "title": title.strip()[:140], "cat": typ, "now": round(now), "was": round(was),
-            "off": off, "url": url, "img": img, "sizes": list(sizes)[:12], "info": extra}
+        more["info"] = "Loose fabric: the price may be for a small unit"
+    return {"id": f"{store}:{pid}", "store": store, "title": title.strip()[:140], "now": round(now), "was": round(was), "off": off, "url": url, **more}
 
 
-def shopify(web, name, domain, cat):
+def shopify(web, name, domain, cat, sex=""):
     out, seen, truncated = {}, 0, False
     for page in range(1, MAX_PAGES + 1):
         items = web.json(f"{web.scheme}://{domain}/products.json?limit=250&page={page}").get("products", [])
@@ -121,23 +108,30 @@ def shopify(web, name, domain, cat):
                 continue
             best = min(variants, key=lambda v: number(v["price"]) / number(v["compare_at_price"]))
             img = ((p.get("images") or [{}])[0]).get("src", "")
-            sizes = dict.fromkeys(v.get("title", "") for v in variants if v.get("title") != "Default Title")
-            d = deal(name, p["id"], p["title"], kind(f"{p.get('product_type', '')} {p['title']}", cat), number(best["price"]), number(best["compare_at_price"]),
-                     f"https://{domain}/products/{p['handle']}", img, sizes)
+            tags = p.get("tags") or []
+            tags = " , ".join(tags) if isinstance(tags, list) else tags
+            ptype, vendor = p.get("product_type") or "", p.get("vendor") or ""
+            kind, typ = classify.product(ptype, p["title"], cat, tags)
+            sizes, shades = classify.options(p, variants)
+            d = deal(name, p["id"], p["title"], number(best["price"]), number(best["compare_at_price"]), f"https://{domain}/products/{p['handle']}",
+                     img=img, cat=kind, type=typ, sizes=sizes[:20],
+                     sex=classify.audience(p["title"], f"{ptype} , {vendor}", tags, p["handle"], default=sex if kind in ("Clothing", "Shoes", "Bags and accessories") else ""),
+                     colours=[] if kind == "Beauty" else classify.colours(" , ".join([p["title"], *shades])),
+                     brand=vendor if name in MULTI_BRAND else "")
             if d:
                 out[d["id"]] = d
     else:
         truncated = True
     if not seen:
-        raise ValueError("product list khaali hai")
+        raise ValueError("product list is empty")
     return list(out.values()), seen, truncated
 
 
 DARAZ_KINDS = [
-    ("Jootay", "shoes"), ("Beauty", "hair-care|fragrances|personal-care"),
-    ("Electronics", "phone|tablet|laptop|monitor|headset|earbud|audio|speaker|smart-watch|gaming|networking|television"),
-    ("Ghar", "refrigerator|washing|conditioner|microwave|fans|heaters|appliance|vacuum|generator|cookware|bakeware|furniture|lighting|bath"),
-    ("Kapray", "clothing|jackets|jeans"), ("Bags aur accessories", "watches|bags|luggage|sunglasses|jewellery"),
+    ("Shoes", "shoes"), ("Beauty", "hair-care|fragrances|^personal-care"),
+    ("Electronics", "phone|tablet|laptop|monitor|headset|earbud|audio|speaker|smart-watch|gaming|networking|television|refrigerator|washing|conditioner|microwave|fans|heaters|appliance|vacuum|generator"),
+    ("Home", "cookware|bakeware|furniture|lighting|bath"),
+    ("Clothing", "clothing|jackets|jeans"), ("Bags and accessories", "watches|bags|luggage|sunglasses|jewellery"),
 ]
 
 
@@ -145,7 +139,7 @@ def daraz(web, categories, pages=5, domain="www.daraz.pk"):
     """Read category pages. Daraz's robots.txt forbids /catalog/ (search), so search is never used."""
     def one(slug):
         found, seen = [], set()
-        typ = next((k for k, pat in DARAZ_KINDS if re.search(pat, slug)), "Doosri cheezein")
+        kind = next((k for k, pat in DARAZ_KINDS if re.search(pat, slug)), "Other")
         for page in range(1, pages + 1):
             try:
                 for _ in range(2):   # Daraz sometimes answers page 2 with page 1 again; ask once more
@@ -158,10 +152,13 @@ def daraz(web, categories, pages=5, domain="www.daraz.pk"):
             for p in items:
                 url = p.get("itemUrl", "")
                 url = "https:" + url if url.startswith("//") else url
-                rating = number(p.get("ratingScore"))
-                info = [f"{rating:.1f}/5 rating" if rating else "", f"{p['review']} reviews" if p.get("review") else "", p.get("sellerName", "")]
-                d = deal("Daraz", p.get("itemId") or p.get("nid"), p.get("name", ""), typ, number(p.get("price")), number(p.get("originalPrice")),
-                         url, p.get("image", ""), (), ", ".join(x for x in info if x))
+                rating, title = number(p.get("ratingScore")), p.get("name", "")
+                baby = "kids" if re.search("toys|baby|diapers", slug) else ""
+                d = deal("Daraz", p.get("itemId") or p.get("nid"), title, number(p.get("price")), number(p.get("originalPrice")), url,
+                         img=p.get("image", ""), cat=kind, type=classify.product(slug, title, kind)[1], sizes=[],
+                         sex=classify.audience(title, slug, baby), colours=[] if kind == "Beauty" else classify.colours(title),
+                         brand="" if p.get("brandName", "No Brand") in ("No Brand", "") else p["brandName"], rate=round(rating, 1),
+                         info=", ".join(x for x in (f"{p['review']} reviews" if p.get("review") else "", p.get("sellerName", "")) if x))
                 if d and p.get("inStock", True) and url.startswith("https://"):
                     found.append(d)
             if len(items) < 40:
@@ -169,14 +166,14 @@ def daraz(web, categories, pages=5, domain="www.daraz.pk"):
         return found, seen, None
 
     if not web.allowed(f"{web.scheme}://{domain}/{categories[0]}/?ajax=true&page=1"):
-        raise Blocked("robots.txt ijazat nahi deta")
+        raise Blocked("The store does not allow bots here")
     with ThreadPoolExecutor(4) as pool:
         parts = list(pool.map(one, categories))
     errors = [e for *_, e in parts if e]
     seen = len(set().union(*(s for _, s, _ in parts)))
     if not seen:
-        raise errors[0] if errors else ValueError("koi product nahi mila")
-    print(f"Daraz: {len(categories) - len(errors)}/{len(categories)} categories theek")
+        raise errors[0] if errors else ValueError("no products found")
+    print(f"Daraz: {len(categories) - len(errors)}/{len(categories)} categories OK")
     return list({d["id"]: d for ds, *_ in parts for d in ds}.values()), seen, True
 
 
@@ -188,12 +185,12 @@ def reason(e):
     if isinstance(e, Blocked):
         return str(e)
     if isinstance(e, urllib.error.HTTPError):
-        return "Yeh public product list nahi deta" if e.code == 404 else f"Store ne mana kiya (HTTP {e.code})"
+        return "This store has no public product list" if e.code == 404 else f"The store refused (HTTP {e.code})"
     if isinstance(e, json.JSONDecodeError):
-        return "Yeh public product list nahi deta"
+        return "This store has no public product list"
     if isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError)):
-        return "Website tak pohanch nahi hui"
-    return f"Masla: {e}"[:120]
+        return "Could not reach the website"
+    return f"Problem: {e}"[:120]
 
 
 def run(cfg, data, web, now=None, merge=False):
@@ -203,7 +200,7 @@ def run(cfg, data, web, now=None, merge=False):
     old_meta = {s["name"]: s for s in load(data / "meta.json", {}).get("stores", [])}
     history = load(data / "history.json", {})
 
-    jobs = [(n, d, lambda n=n, d=d, c=c: shopify(web, n, d, c)) for n, d, c in cfg["shopify"]]
+    jobs = [(s[0], s[1], lambda s=s: shopify(web, *s)) for s in cfg["shopify"]]
     if cfg.get("daraz_categories"):
         jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(web, cfg["daraz_categories"], cfg.get("daraz_pages", 5))))
 
@@ -237,7 +234,7 @@ def run(cfg, data, web, now=None, merge=False):
     if not any(s["ok"] for s in stores if s["name"] in done):
         for s in stores:
             print(f"{s['name']:20} FAIL {s['error']}")
-        sys.exit("Koi store nahi khula; purana data waisa hi chhor diya.")
+        sys.exit("No store could be read; the old data is unchanged.")
 
     data.mkdir(parents=True, exist_ok=True)
     write = lambda n, t: (data / n).write_text(t, encoding="utf-8")

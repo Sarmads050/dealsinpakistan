@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collector"))
 import collect
 
 def prod(i, now, was, avail=True):
-    return {"id": i, "title": f"Lawn Suit {i}", "handle": f"p{i}", "product_type": "", "images": [], "variants": [{"title": "M", "price": now, "compare_at_price": was, "available": avail}]}
+    return {"id": i, "title": f"Lawn Suit {i}", "handle": f"p{i}", "product_type": "", "images": [], "tags": ["Lawn"], "vendor": "x", "options": [{"name": "Size"}, {"name": "Color"}], "variants": [{"title": "M", "option1": "Medium", "option2": "Navy", "price": now, "compare_at_price": was, "available": avail}]}
 
 class H(BaseHTTPRequestHandler):
     down = False
@@ -30,13 +30,14 @@ class T(unittest.TestCase):
         srv = HTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         host = f"127.0.0.1:{srv.server_port}"
-        cfg = {"shopify": [["Shop", host, "Kapray"]]}
+        cfg = {"shopify": [["Shop", host, "Clothing", "F"]]}
         with tempfile.TemporaryDirectory() as t:
             t, web, day = Path(t), collect.Web("http", 0), dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
             deals, stores = collect.run(cfg, t, web, day)
             # sorted by discount; short page does not stop paging; sold out and undiscounted skipped
             self.assertEqual([(d["id"], d["off"]) for d in deals], [("Shop:4", 75), ("Shop:1", 50)])
             self.assertEqual(stores[0]["products"], 6)
+            self.assertEqual([deals[0][k] for k in ("sex", "cat", "type", "sizes", "colours")], ["F", "Clothing", "Suits and sets", ["M"], ["Blue"]])
             H.price = "400.00"
             deals, _ = collect.run(cfg, t, web, day + dt.timedelta(days=1))
             d = deals[1]
@@ -48,8 +49,18 @@ class T(unittest.TestCase):
         r = collect.robots("User-agent: Bad\nDisallow: /\n\nUser-agent: *\nDisallow: /a\nAllow: /a/b$")
         self.assertEqual(r, [(False, "/a"), (True, "/a/b$")])
         deals, seen, _ = collect.daraz(web, ["shoes"], 2, host)
-        self.assertEqual((len(deals), seen, H.hits, deals[0]["cat"]), (80, 80, 3, "Jootay"))
+        self.assertEqual((len(deals), seen, H.hits, deals[0]["cat"]), (80, 80, 3, "Shoes"))
         with self.assertRaises(collect.Blocked): web.json(f"http://{host}/x?a=1&page=9")
         srv.shutdown()
+
+class C(unittest.TestCase):
+    def test_audience(self):
+        a = collect.classify.audience
+        self.assertEqual([a("Women's Shirt"), a("Men Polo"), a("Boys Tee", "Men"), a("Watch for Men & Women"), a("Mug"), a("Suit", "Mens_SP"), a("Shirt", default="F")], ["F", "M", "K", "MF", "", "M", "F"])
+    def test_words(self):
+        c = collect.classify
+        self.assertEqual(c.product("", "Cream Bootcut Jeans", "Clothing"), ("Clothing", "Jeans"))
+        self.assertEqual(c.product("", "Belted Coat", "Clothing"), ("Clothing", "Jackets and coats"))
+        self.assertEqual([c.size(x) for x in ("X-Large", "40/7", "small", "EUR 42", "UK 8")], ["XL", "40", "S", "42", "UK 8"])
 
 if __name__ == "__main__": unittest.main()

@@ -1,15 +1,15 @@
 {"checked":"2026-12-31",
 "overall":[
- {"bank":"Faysal Bank","offers":3935,"avg":null,"max":null,"note":"Ginti taqreeban 6 mahine purani hai","src":"https://www.cardwise.pk/blog/best-credit-card-discounts-pakistan-2026"},
+ {"bank":"Faysal Bank","offers":3935,"avg":null,"max":null,"note":"Count is about 6 months old","src":"https://www.cardwise.pk/blog/best-credit-card-discounts-pakistan-2026"},
  {"bank":"Allied Bank","offers":2611,"avg":24,"max":60,"note":"December 2026","src":"https://cardwise.pk/blog/allied-bank-card-discounts-pakistan"},
  {"bank":"HBL","offers":2421,"avg":22,"max":50,"note":"December 2026","src":"https://cardwise.pk/blog/hbl-credit-card-discounts-pakistan"},
  {"bank":"MCB","offers":1323,"avg":null,"max":null,"note":"December 2026","src":"https://cardwise.pk/banks/mcb"},
- {"bank":"Bank Alfalah","offers":978,"avg":24,"max":null,"note":"Sirf Premier Visa Infinite debit card","src":"https://cardwise.pk/banks/bank-alfalah/premier-visa-infinite-debit-card"},
+ {"bank":"Bank Alfalah","offers":978,"avg":24,"max":null,"note":"Premier Visa Infinite debit card only","src":"https://cardwise.pk/banks/bank-alfalah/premier-visa-infinite-debit-card"},
  {"bank":"Standard Chartered","offers":252,"avg":null,"max":50,"note":"December 2026","src":"https://cardwise.pk/blog/standard-chartered-credit-card-discounts-pakistan"}],
 "online":[
- {"where":"foodpanda","off":"30% tak","who":"6 banks mein se behtareen","cap":"Bank par depend","src":"https://cardwise.pk/discounts"},
- {"where":"foodpanda","off":"25% tak","who":"HBL","cap":"Bank se poochein","src":"https://cardwise.pk/blog/hbl-credit-card-discounts-pakistan"},
- {"where":"Daraz","off":"20%","who":"HBL","cap":"Rs 1,500 tak","src":"https://cardwise.pk/cities/lahore/hbl"},
- {"where":"HSY (Lahore)","off":"50%","who":"Bank Alfalah","cap":"Rs 50,000 tak","src":"https://cardwise.pk/deals/lahore/shopping"},
- {"where":"Liberty Books (Lahore)","off":"45%","who":"Bank Alfalah","cap":"Rs 10,000 tak","src":"https://cardwise.pk/deals/lahore/shopping"},
- {"where":"Crove (Lahore)","off":"35%","who":"Bank Alfalah","cap":"Rs 7,500 tak","src":"https://cardwise.pk/deals/lahore/shopping"}]}
+ {"where":"foodpanda","off":"Up to 30%","who":"Best of 6 banks","cap":"limit depends on the bank","src":"https://cardwise.pk/discounts"},
+ {"where":"foodpanda","off":"Up to 25%","who":"HBL","cap":"ask the bank for the limit","src":"https://cardwise.pk/blog/hbl-credit-card-discounts-pakistan"},
+ {"where":"Daraz","off":"20%","who":"HBL","cap":"save up to Rs 1,500","src":"https://cardwise.pk/cities/lahore/hbl"},
+ {"where":"HSY (Lahore)","off":"50%","who":"Bank Alfalah","cap":"save up to Rs 50,000","src":"https://cardwise.pk/deals/lahore/shopping"},
+ {"where":"Liberty Books (Lahore)","off":"45%","who":"Bank Alfalah","cap":"save up to Rs 10,000","src":"https://cardwise.pk/deals/lahore/shopping"},
+ {"where":"Crove (Lahore)","off":"35%","who":"Bank Alfalah","cap":"save up to Rs 7,500","src":"https://cardwise.pk/deals/lahore/shopping"}]}
