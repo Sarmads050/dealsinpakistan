@@ -4,7 +4,7 @@
 Shopify stores publish /products.json with `price` and `compare_at_price`;
 Daraz category pages answer with JSON. robots.txt is honoured for every request.
 """
-import argparse, datetime as dt, json, re, sys, threading, time, urllib.error, urllib.request
+import argparse, datetime as dt, html, json, re, sys, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -91,10 +91,13 @@ class Web:
         hits = [(len(p), ok) for ok, p in self.rules[parts.netloc] if re.match(".*".join(map(re.escape, p.rstrip("$").split("*"))) + ("$" if p.endswith("$") else ""), path)]
         return max(hits)[1] if hits else True
 
-    def json(self, url):
+    def text(self, url):
         if not self.allowed(url):
             raise Blocked("The store does not allow bots here")
-        return json.loads(self.raw(url))
+        return self.raw(url)
+
+    def json(self, url):
+        return json.loads(self.text(url))
 
 
 def number(v):
@@ -135,7 +138,7 @@ def shopify(web, name, domain, cat, sex=""):
             sizes, shades = classify.options(p, variants)
             d = deal(name, p["id"], p["title"], number(best["price"]), number(best["compare_at_price"]), f"https://{domain}/products/{p['handle']}",
                      img=img, cat=kind, type=typ, sizes=sizes[:20],
-                     sex=classify.audience(p["title"], f"{ptype} , {vendor}", tags, p["handle"], default=sex if kind in ("Clothing", "Shoes", "Bags and accessories") else ""),
+                     sex=classify.audience(p["title"], f"{ptype} , {vendor}", tags, re.sub("-bra$", "", p["handle"]) if cat == "Shoes" else p["handle"], default=sex if kind in ("Clothing", "Shoes", "Bags and accessories") else ""),
                      colours=[] if kind == "Beauty" else classify.colours(" , ".join([p["title"], *shades])),
                      brand=vendor if name in MULTI_BRAND else "")
             if d:
@@ -145,6 +148,56 @@ def shopify(web, name, domain, cat, sex=""):
     if not seen:
         raise ValueError("product list is empty")
     return list(out.values()), seen, truncated
+
+
+VARIANT = re.compile(r'"selectedVariant":(\{"id":"gid.*?"product":\{"handle":"[^"]+","title":"(?:[^"\\]|\\.)*"\}\})')
+
+
+def pages(web, name, domain, cat):
+    """A Shopify store without /products.json (Cougar): read the category pages its home page links to.
+
+    Each page shows 20 products and holds the sizes in stock with new and old price."""
+    base = f"{web.scheme}://{domain}"
+    links = sorted(set(re.findall(r'href="/collections/((?:men|women|boys|girls|toddler|junior)-[a-z0-9-]+|[a-z-]*sale)"', web.text(base + "/"))))
+    found, errors = {}, []
+    for link in links:
+        try:
+            page = web.text(f"{base}/collections/{link}")
+        except Blocked:
+            raise
+        except OSError as e:
+            errors.append(e)
+            continue
+        page = html.unescape(html.unescape(page))
+        for m in VARIANT.finditer(page):
+            try:
+                v = json.loads(m[1])
+            except ValueError:
+                continue
+            p = found.setdefault(v["product"]["handle"], {"title": v["product"]["title"], "variants": {}, "links": [], "img": ""})
+            p["variants"][v["id"]] = v
+            if link not in p["links"]:
+                p["links"].append(link)
+        for h, img in re.findall(r'href="/products/([^"?]+)"[^>]*><img[^>]*?\ssrc="(https://cdn\.shopify\.com/[^"]+)"', page):
+            if h in found and not found[h]["img"]:
+                found[h]["img"] = re.sub(r"&(width|height|crop)=[^&]*", "", img)
+    if not found:
+        raise errors[0] if errors else ValueError("product list is empty")
+    out = []
+    for handle, p in found.items():
+        amount = lambda v, k: number((v.get(k) or {}).get("amount"))
+        good = [v for v in p["variants"].values() if v.get("availableForSale") and 0 < amount(v, "price") < amount(v, "compareAtPrice")]
+        if not good:
+            continue
+        best = min(good, key=lambda v: amount(v, "price") / amount(v, "compareAtPrice"))
+        pick = lambda key: list(dict.fromkeys(o["value"] for v in good for o in v["selectedOptions"] if o["name"].upper().startswith(key)))
+        words = " , ".join(p["links"])
+        kind, typ = classify.product("", p["title"], cat, words)
+        sex = classify.audience(" , ".join(pick("GENDER"))) or classify.audience(p["title"], words)
+        out.append(deal(name, handle, p["title"], amount(best, "price"), amount(best, "compareAtPrice"), f"https://{domain}/products/{handle}",
+                        img=p["img"], cat=kind, type=typ, sizes=list(dict.fromkeys(filter(None, map(classify.size, pick("SIZE")))))[:20], sex=sex,
+                        colours=[] if kind == "Beauty" else classify.colours(" , ".join([p["title"], *pick("COLO")])), brand=""))
+    return [d for d in out if d], len(found), True
 
 
 DARAZ_KINDS = [
@@ -241,6 +294,7 @@ def run(cfg, data, web, now=None, merge=False, daraz_web=None):
 
     read = dict(old_meta.get("Daraz", {}).get("read", {}))
     jobs = [(s[0], s[1], lambda s=s: shopify(web, *s)) for s in cfg["shopify"]]
+    jobs += [(s[0], s[1], lambda s=s: pages(web, *s)) for s in cfg.get("pages", [])]
     if cfg.get("daraz_categories"):
         jobs.append(("Daraz", "www.daraz.pk", lambda: daraz(daraz_web or web, cfg["daraz_categories"], cfg.get("daraz_pages", 5),
                      old=[d for d in old_deals if d["store"] == "Daraz"], read=read, now=now)))
@@ -308,6 +362,7 @@ if __name__ == "__main__":
     if a.only:
         want = {x.strip().lower() for x in a.only.split(",")}
         cfg["shopify"] = [s for s in cfg["shopify"] if s[0].lower() in want]
+        cfg["pages"] = [s for s in cfg.get("pages", []) if s[0].lower() in want]
         if "daraz" not in want:
             cfg["daraz_categories"] = []
     run(cfg, a.data, Web(), merge=bool(a.only), daraz_web=Web(pause=0.5))

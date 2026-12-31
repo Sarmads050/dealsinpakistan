@@ -8,13 +8,14 @@
   ["Cross Stitch","crossstitch.pk","Clothing","F"],["Edenrobe","edenrobe.com","Clothing"],["Breakout","breakout.com.pk","Clothing"],
   ["Diners","diners.com.pk","Clothing"],["Engine","engine.com.pk","Clothing"],["Cambridge","thecambridgeshop.com","Clothing","M"],["Charcoal","charcoal.com.pk","Clothing","M"],
   ["Almirah","almirah.com.pk","Clothing"],["Hinz","hinz.pk","Clothing"],["Eminent","eminent.pk","Clothing"],["Apollo Sports","apollosports.pk","Clothing"],
-  ["Cougar","cougar.com.pk","Clothing"],["Brumano","www.brumano.com","Clothing"],["Saya","saya.pk","Clothing"],
+  ["Brumano","shopbrumano.com","Clothing","M"],["Crove","crove.com.pk","Clothing","M"],["Marcár","marcarwear.com","Clothing","M"],["Saya","saya.pk","Clothing"],
   ["Stylo","stylo.pk","Shoes","F"],["Borjan","www.borjan.com.pk","Shoes"],["Bata","www.bata.com.pk","Shoes"],["Servis","servis.pk","Shoes"],
   ["Clive Shoes","www.cliveshoes.com","Shoes"],["Unze London","unze.com.pk","Shoes"],["Urbansole","www.urbansole.com.pk","Shoes"],
-  ["Ndure","www.ndure.com","Shoes"],["Insignia","insignia.com.pk","Shoes","F"],["Logo","logo.com.pk","Shoes"],
+  ["Ndure","www.ndure.com","Shoes"],["Insignia","insignia.com.pk","Shoes","F"],["Logo","www.logoofficial.com","Shoes","M"],
   ["Mi Store","mistore.pk","Electronics"],
   ["Bagallery","bagallery.com","Beauty"],["Saeed Ghani","saeedghani.pk","Beauty"],["Conatural","conaturalintl.com","Beauty"],["Highfy","highfy.pk","Beauty"]
  ],
+ "pages": [["Cougar","cougar.com.pk","Clothing"]],
  "daraz_pages": 5,
  "daraz_categories": ["smartphones", "tablets", "laptops", "monitors", "headphones-headsets", "wireless-earbuds", "audio", "speakers", "smart-watches", "gaming-consoles", "networking", "televisions", "refrigerators", "washing-machines", "air-conditioners", "microwaves", "fans", "heaters", "small-kitchen-appliances", "vacuum-cleaners", "generators", "cookware", "bakeware", "furniture", "lighting", "bath", "mens-clothing", "womens-clothing", "jackets-coats", "jeans", "mens-shoes", "womens-shoes", "mens-watches", "womens-watches", "mens-bags", "womens-bags", "luggage", "sunglasses", "jewellery", "hair-care", "fragrances", "personal-care", "toys-games", "baby-personal-care", "diapers", "beverages", "breakfast", "exercise-fitness", "stationery-craft", "motorcycle", "automotive"]
 }

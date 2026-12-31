@@ -107,11 +107,27 @@ class C(unittest.TestCase):
         self.assertEqual(c.product("", "Belted Coat", "Clothing"), ("Clothing", "Jackets and coats"))
         self.assertEqual([c.size(x) for x in ("X-Large", "40/7", "small", "EUR 42", "UK 8")], ["XL", "40", "S", "42", "UK 8"])
 
+class Pages(unittest.TestCase):
+    def test_cougar(self):
+        import html, json
+        v = lambda i, size, was: json.dumps({"selectedVariant": {"id": f"gid://shopify/ProductVariant/{i}", "availableForSale": True,
+            "selectedOptions": [{"name": "SIZE", "value": size}, {"name": "COLOR", "value": "Black"}, {"name": "GENDER", "value": "Men"}],
+            "price": {"amount": "500.0"}, "compareAtPrice": was and {"amount": was}, "product": {"handle": "bomber" if was else "plain", "title": "Bomber Jacket"}}}, separators=(",", ":"))
+        page = '<a class="x" href="/products/bomber" data-x="1"><img alt="" src="https://cdn.shopify.com/a.webp?v=1&amp;width=100&amp;crop=center" /></a>' + "".join(f'<input value="{html.escape(x)}"/>' for x in (v(1, "M", "1000.0"), v(2, "L", "1000.0"), v(3, "M", None)))
+        class W:
+            scheme = "https"
+            def text(self, url): return '<a href="/collections/men-jackets">' if url.endswith(".pk/") else page
+        deals, seen, _ = collect.pages(W(), "Cougar", "cougar.com.pk", "Clothing")
+        self.assertEqual((seen, len(deals)), (2, 1))
+        d = deals[0]
+        self.assertEqual((d["off"], d["sizes"], d["sex"], d["type"], d["img"]), (50, ["M", "L"], "M", "Jackets and coats", "https://cdn.shopify.com/a.webp?v=1"))
+
 class Banks(unittest.TestCase):
     def test_offers(self):
         import datetime, json, pathlib
         root = pathlib.Path(__file__).parent.parent
-        names = {s[0] for s in json.loads((root / "collector/stores.json").read_text())["shopify"]} | {"Daraz", ""}
+        cfg = json.loads((root / "collector/stores.json").read_text())
+        names = {s[0] for s in cfg["shopify"] + cfg["pages"]} | {"Daraz", ""}
         for o in json.loads((root / "site/data/banks.json").read_text())["cards"]:
             self.assertIn(o["store"], names)
             self.assertTrue(0 < o["off"] <= 100 and (o["cap"] is None or o["cap"] > 0) and o["src"].startswith("https://"))

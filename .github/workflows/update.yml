@@ -1,14 +1,28 @@
 name: Update and publish site
 # Every 6 hours: collect deals, save them on the `data` branch, publish the site.
+# GitHub often skips scheduled runs, so we ask twice an hour and only work when the prices are 5.5 hours old.
 # A push to main only publishes. Stores that refuse us are skipped and shown as such.
 on:
   push: {branches: [main]}
   workflow_dispatch:
-  schedule: [{cron: "23 1,7,13,19 * * *"}]   # 12:23 and 6:23, am and pm, in Pakistan
+  schedule: [{cron: "13,43 * * * *"}]
 permissions: {contents: write, pages: write, id-token: write}
-concurrency: {group: pages, cancel-in-progress: false}
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs: {due: "${{ steps.c.outputs.due }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            git fetch -q --depth 1 origin data
+            echo "due=$(git show FETCH_HEAD:meta.json | python3 due.py)" >> "$GITHUB_OUTPUT"
+          else echo due=true >> "$GITHUB_OUTPUT"; fi
   publish:
+    needs: check
+    if: needs.check.outputs.due == 'true'
+    concurrency: {group: pages, cancel-in-progress: false}
     runs-on: ubuntu-latest
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
     steps:
