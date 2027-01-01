@@ -3,7 +3,10 @@
 list.json   what the filters need for every deal, one array per field, repeated values stored once
 x/<v>/N.json  link, picture and extra text of 250 deals each, read only when those cards are on screen
 """
-import hashlib, json, pathlib, shutil
+import hashlib, json, pathlib, shutil, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "collector"))
+import classify
 
 SIZE = 250
 
@@ -12,7 +15,9 @@ def pack(deals):
     """Returns (list, chunks). Rows keep the order "biggest discount first"."""
     deals = sorted(deals, key=lambda d: (-d["off"], -(d["was"] - d["now"])))
     out = {"n": len(deals), "size": SIZE, "plain": {k: [d.get(k, 0) for d in deals] for k in ("title", "now", "was", "off")}, "coded": {}}
-    for k in ("store", "cat", "type", "brand", "sex", "sizes", "colours", "since", "rate", "dropped", "lowest"):
+    for d in deals:
+        d["season"] = classify.season(d["title"], d["cat"], d["type"], d["url"]) or None
+    for k in ("store", "cat", "type", "brand", "sex", "sizes", "colours", "since", "rate", "dropped", "lowest", "season"):
         seen = {}
         rows = [seen.setdefault(json.dumps(d.get(k)), len(seen)) for d in deals]
         out["coded"][k] = [[json.loads(x) for x in seen], rows]

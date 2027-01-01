@@ -139,3 +139,36 @@ def code_audience(store, url):
     men, women = CODES.get(store, (None, None))
     handle = url.rsplit("/", 1)[-1].lower()
     return "" if not men else "M" if men.search(handle) else "F" if women.search(handle) else ""
+
+
+WARM = re.compile(r" (khadd?ar|karandi|dhanak|pashmina|marina|velvet|wool\w*|fleece\w*|sherpa|corduroys?|flannels?|(?<!denim )jackets?|puffers?|parkas?|over ?coats?|(?<!waist )(?<!rain )coats?(?! pants?| trousers?)|"
+                  r"hoodies?|hoody|hooded|sweaters?|sweat ?shirts?|cardigans?|pull ?overs?|(high|turtle|mock) ?necks?|thermals?|quilted|beanies?|mufflers?|gloves|fur|booties|ankle boots|chelsea boots|long boots|snow boots) ")
+COOL = re.compile(r" (lawn|voile|shorts|short sleeves?|half sleeves?|h s|sleeveless|tank tops?|flip flops?|swim\w*) ")
+LONG = re.compile(r" (full|long) sleeves?| f s | l s ")
+CODE = re.compile(r"(?:^|[-_ /])(?:(ss|s-?)|(?:aw|fw|w-?))2[3-7](?![0-9])|(?:^|[-_ /])2[3-7](?:(ss|s)|(?:aw|fw|w))(?![0-9]{5})", re.I)
+
+
+def season(title, kind, typ, url=""):
+    """'Winter', 'Summer' or '' (worn all year, or the store does not say). Only for clothes and shoes.
+
+    Order: the word itself, warm clothes, lawn and shorts, the season in the product code (SS26, W26), then the type."""
+    if kind not in ("Clothing", "Shoes") or typ == "Shoe care":
+        return ""
+    handle = url.split("?")[0].rsplit("/", 1)[-1]
+    w = words(title)
+    both = words(f"{title} {handle}")
+    hot, cold = re.search(r" (mid ?)?summers?(?! sale) ", both), re.search(r" winters?(?! sale) ", both)
+    if hot or cold:
+        return "" if hot and cold else "Summer" if hot else "Winter"
+    if WARM.search(both):
+        return "Winter"
+    if COOL.search(w) and typ != "Sleepwear and innerwear":
+        return "Summer"
+    found = {"Summer" if m[1] or m[2] else "Winter" for m in CODE.finditer(f"{title} {handle}")}
+    if len(found) == 1:
+        return found.pop()
+    if re.search(r" shawls? ", both):
+        return "Winter"
+    if typ == "Sandals and slippers" or (typ == "T-shirts and polos" and not LONG.search(both)):
+        return "Summer"
+    return ""

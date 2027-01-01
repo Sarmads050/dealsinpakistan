@@ -2,7 +2,7 @@ import datetime as dt, json, sys, tempfile, threading, unittest, unittest.mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collector"))
-import collect
+import classify, collect
 
 def prod(i, now, was, avail=True):
     return {"id": i, "title": f"Lawn Suit {i}", "handle": f"p{i}", "product_type": "", "images": [], "tags": ["Lawn"], "vendor": "x", "options": [{"name": "Size"}, {"name": "Color"}], "variants": [{"title": "M", "option1": "Medium", "option2": "Navy", "price": now, "compare_at_price": was, "available": avail}]}
@@ -160,6 +160,16 @@ class Pack(unittest.TestCase):
             d = deals[int(index["plain"]["title"][i][1:])]
             names, rows = index["coded"]["sizes"]
             self.assertEqual((chunks[i // SIZE][i % SIZE][0], names[rows[i]]), (d["url"], d.get("sizes")))
+
+class Season(unittest.TestCase):
+    def test_season(self):
+        s = lambda title, typ, url="", kind="Clothing": classify.season(title, kind, typ, url)
+        self.assertEqual([s("Men Hoodie", "Sweaters and hoodies"), s("3 Piece Khaddar Suit", "Suits and sets"), s("Cargo Trouser", "Trousers and shorts", "https://x/products/cargo-w26bcf01"),
+                          s("Ladies Winter Lawn Shirt", "Shirts and tops"), s("Polo", "T-shirts and polos", "https://x/products/polo-w26pvs01")], ["Winter"] * 5)
+        self.assertEqual([s("2 Piece Lawn Suit", "Suits and sets"), s("Men Sandals", "Sandals and slippers", kind="Shoes"), s("Polo Shirt", "T-shirts and polos"),
+                          s("Casual Shirts", "Shirts and tops", "https://x/products/casual-shirts-mn-cs-ss26-014")], ["Summer"] * 4)
+        self.assertEqual([s("Slim Jeans", "Jeans"), s("Black Waistcoat", "Jackets and coats"), s("Full Sleeves T-Shirt", "T-shirts and polos"), s("Winter Night Perfume", "Perfumes", kind="Beauty"),
+                          s("Rain coat", "Jackets and coats"), s("Shirt", "Shirts and tops", "https://x/products/shirt-2589")], [""] * 6)
 
 class Due(unittest.TestCase):
     def test_due(self):
